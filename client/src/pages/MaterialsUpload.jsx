@@ -406,15 +406,7 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col transition-colors duration-300">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-19 pb-16 space-y-6">
-
-        <div className="flex items-center justify-between">
-          <BackButton fallbackUrl="/dashboard" label="Back to Dashboard" />
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            Capacity Building • {activeTab === "material-request" ? "Material Request" : "AI MCQ Create Studio"}
-          </span>
-        </div>
-
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-15 pb-10 space-y-6">
 
         {activeTab === "material-request" && (
           <div className="space-y-6 animate-fadeIn">

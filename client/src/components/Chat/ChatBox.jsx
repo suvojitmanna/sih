@@ -22,6 +22,7 @@ const ChatBox = ({
   onNewChat,
 }) => {
   const containerRef = useRef(null);
+  const bottomRef = useRef(null);
   const controllerRef = useRef(null);
   const recognitionRef = useRef(null);
   const isListeningRef = useRef(false);
@@ -48,10 +49,31 @@ const ChatBox = ({
   }, [selectedChat]);
 
   useEffect(() => {
-    containerRef.current?.scrollTo({
-      top: containerRef.current.scrollHeight,
-      behavior: "smooth",
-    });
+    if (!selectedChat?._id) return;
+    const scrollToLastMessage = () => {
+      if (bottomRef.current) {
+        bottomRef.current.scrollIntoView({ behavior: "auto", block: "end" });
+      } else if (containerRef.current) {
+        containerRef.current.scrollTop = containerRef.current.scrollHeight;
+      }
+    };
+    const rafId = requestAnimationFrame(scrollToLastMessage);
+    const timerId = setTimeout(scrollToLastMessage, 80);
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(timerId);
+    };
+  }, [selectedChat?._id]);
+
+  useEffect(() => {
+    if (bottomRef.current) {
+      bottomRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
+    } else {
+      containerRef.current?.scrollTo({
+        top: containerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
+    }
   }, [messages, loading]);
 
   useEffect(() => {
@@ -486,6 +508,8 @@ const ChatBox = ({
             </div>
           </div>
         )}
+
+        <div ref={bottomRef} />
       </div>
 
       <div className="p-2.5 sm:p-3.5 w-full bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-t border-slate-200/80 dark:border-slate-800 shrink-0 z-10">
