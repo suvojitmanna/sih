@@ -127,7 +127,7 @@ const LiveAdminChatWidget = () => {
       const existing = getSeenMessageIds();
       ids.forEach((id) => existing.add(id));
       localStorage.setItem(key, JSON.stringify(Array.from(existing)));
-    } catch (e){
+    } catch (e) {
       console.log(e);
     }
   };
@@ -151,7 +151,7 @@ const LiveAdminChatWidget = () => {
           setOfficers(res.data.officers || []);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [userData]);
 
   useEffect(() => {

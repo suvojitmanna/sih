@@ -186,7 +186,7 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
       .then((res) => {
         if (res.data?.success) setOfficers(res.data.officers || []);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   const fetchMaterials = async (isBackground = false) => {
@@ -600,8 +600,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       <button
                         onClick={() => setRequestFilter("all")}
                         className={`px-2.5 py-1 rounded-lg transition ${requestFilter === "all"
-                            ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-xs"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white dark:bg-slate-700 text-blue-600 dark:text-white shadow-xs"
+                          : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                           }`}
                       >
                         All ({myRequests.length})
@@ -609,8 +609,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       <button
                         onClick={() => setRequestFilter("pending")}
                         className={`px-2.5 py-1 rounded-lg transition ${requestFilter === "pending"
-                            ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-300 shadow-xs"
+                          : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                           }`}
                       >
                         In Review ({pendingCount})
@@ -618,8 +618,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       <button
                         onClick={() => setRequestFilter("fulfilled")}
                         className={`px-2.5 py-1 rounded-lg transition ${requestFilter === "fulfilled"
-                            ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-xs"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-300 shadow-xs"
+                          : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                           }`}
                       >
                         Dispatched ({fulfilledCount})
@@ -673,10 +673,10 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                                 {req.urgency && (
                                   <span
                                     className={`text-[9px] font-black px-2 py-0.5 rounded-md ${req.urgency === "Critical"
-                                        ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
-                                        : req.urgency === "High"
-                                          ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
-                                          : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300"
+                                      ? "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300"
+                                      : req.urgency === "High"
+                                        ? "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300"
+                                        : "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-300"
                                       }`}
                                   >
                                     {req.urgency} Urgency
@@ -687,10 +687,10 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
 
                             <span
                               className={`px-3 py-1 rounded-full text-[10px] font-black tracking-wide ${isFulfilled
-                                  ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800"
-                                  : isRejected
-                                    ? "bg-rose-50 dark:bg-rose-950 text-rose-600 border border-rose-200 dark:border-rose-800"
-                                    : "bg-amber-50 dark:bg-amber-950 text-amber-600 border border-amber-200 dark:border-amber-800"
+                                ? "bg-emerald-50 dark:bg-emerald-950 text-emerald-600 border border-emerald-200 dark:border-emerald-800"
+                                : isRejected
+                                  ? "bg-rose-50 dark:bg-rose-950 text-rose-600 border border-rose-200 dark:border-rose-800"
+                                  : "bg-amber-50 dark:bg-amber-950 text-amber-600 border border-amber-200 dark:border-amber-800"
                                 }`}
                             >
                               {isFulfilled ? "✓ Dispatched by NSSTA" : isRejected ? "✕ Closed / Rejected" : "⏳ Pending Secretariat"}
@@ -813,8 +813,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       type="button"
                       onClick={() => setMcqSourceMode("direct")}
                       className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${mcqSourceMode === "direct"
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                        : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                         }`}
                     >
                       <span className="font-bold text-xs block">⚡ Upload File</span>
@@ -830,8 +830,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       type="button"
                       onClick={() => setMcqSourceMode("repository")}
                       className={`p-2.5 rounded-xl border text-left cursor-pointer transition-all ${mcqSourceMode === "repository"
-                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                        ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                        : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                         }`}
                     >
                       <span className="font-bold text-xs block">📚 Select Repository</span>
@@ -995,8 +995,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                           setNumQuestions("all");
                         }}
                         className={`p-2 rounded-xl border text-left cursor-pointer transition-all ${mcqMode === "all"
-                            ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                            : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                           }`}
                       >
                         <span className="font-bold text-xs block">🌟 All Possible MCQs</span>
@@ -1015,8 +1015,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                           if (numQuestions === "all") setNumQuestions(10);
                         }}
                         className={`p-2 rounded-xl border text-left cursor-pointer transition-all ${mcqMode === "custom"
-                            ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                            : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
+                          ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                          : "bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700"
                           }`}
                       >
                         <span className="font-bold text-xs block">🎯 Fixed Count</span>
@@ -1203,10 +1203,10 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                               )}
                               <span
                                 className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold ${q.difficulty === "Easy"
-                                    ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700"
-                                    : q.difficulty === "Hard"
-                                      ? "bg-rose-100 dark:bg-rose-950 text-rose-700"
-                                      : "bg-amber-100 dark:bg-amber-950 text-amber-700"
+                                  ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700"
+                                  : q.difficulty === "Hard"
+                                    ? "bg-rose-100 dark:bg-rose-950 text-rose-700"
+                                    : "bg-amber-100 dark:bg-amber-950 text-amber-700"
                                   }`}
                               >
                                 {q.difficulty || "Medium"}
@@ -1224,8 +1224,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                                 <div
                                   key={oIdx}
                                   className={`p-2.5 rounded-xl border flex items-center justify-between ${isCorrect
-                                      ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold border-emerald-300 dark:border-emerald-700 shadow-xs"
-                                      : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800"
+                                    ? "bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold border-emerald-300 dark:border-emerald-700 shadow-xs"
+                                    : "bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800"
                                     }`}
                                 >
                                   <span>{opt}</span>

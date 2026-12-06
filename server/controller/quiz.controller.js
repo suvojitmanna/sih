@@ -178,12 +178,10 @@ export const getQuizById = async (req, res) => {
     }
 
     if (!canUserAccessQuiz(quiz, req)) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "You do not have access to this quiz",
-        });
+      return res.status(403).json({
+        success: false,
+        message: "You do not have access to this quiz",
+      });
     }
 
     return res.status(200).json({
@@ -213,12 +211,10 @@ export const submitQuizAttempt = async (req, res) => {
     }
 
     if (!canUserAccessQuiz(quiz, req)) {
-      return res
-        .status(403)
-        .json({
-          success: false,
-          message: "You do not have access to this quiz",
-        });
+      return res.status(403).json({
+        success: false,
+        message: "You do not have access to this quiz",
+      });
     }
 
     const alreadyMastered = await QuizAttempt.findOne({

@@ -307,10 +307,10 @@ const NotificationBell = () => {
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
         className={`relative p-2 sm:px-2.5 sm:py-2 rounded-2xl border transition-all cursor-pointer flex items-center justify-center ${isOpen
-            ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20"
-            : unreadCount > 0
-              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-300/60 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 shadow-xs"
-              : "bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 shadow-xs"
+          ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20"
+          : unreadCount > 0
+            ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-300/60 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 shadow-xs"
+            : "bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 shadow-xs"
           }`}
         title={
           isAdminOrTrainer
@@ -427,10 +427,10 @@ const NotificationBell = () => {
                           <div className="flex items-center gap-1.5">
                             <span
                               className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${req.urgency === "Urgent"
-                                  ? "bg-rose-600 text-white"
-                                  : req.urgency === "High"
-                                    ? "bg-amber-500 text-white"
-                                    : "bg-blue-600 text-white"
+                                ? "bg-rose-600 text-white"
+                                : req.urgency === "High"
+                                  ? "bg-amber-500 text-white"
+                                  : "bg-blue-600 text-white"
                                 }`}
                             >
                               {req.urgency || "Normal"} Priority
@@ -560,8 +560,8 @@ const NotificationBell = () => {
                       <div
                         key={req._id}
                         className={`p-3.5 rounded-2xl border transition-all space-y-2 ${req.status === "fulfilled"
-                            ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-800/80"
-                            : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800"
+                          ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-800/80"
+                          : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800"
                           }`}
                       >
                         <div className="flex items-center justify-between gap-2">

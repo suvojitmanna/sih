@@ -254,8 +254,8 @@ const Quizzes = () => {
                     <div
                       key={quiz._id}
                       className={`border rounded-3xl p-5 shadow-xs transition-all flex flex-col justify-between ${isDiag
-                          ? "bg-gradient-to-br from-amber-50/60 via-white to-orange-50/40 dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 border-2 border-amber-500/80 dark:border-amber-400/70 shadow-lg hover:shadow-xl hover:scale-[1.01]"
-                          : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-400"
+                        ? "bg-gradient-to-br from-amber-50/60 via-white to-orange-50/40 dark:from-slate-900 dark:via-amber-950/20 dark:to-slate-900 border-2 border-amber-500/80 dark:border-amber-400/70 shadow-lg hover:shadow-xl hover:scale-[1.01]"
+                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-400"
                         }`}
                     >
                       <div className="space-y-3">
@@ -269,18 +269,18 @@ const Quizzes = () => {
                         <div className="flex items-center justify-between">
                           <span
                             className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase ${isDiag
-                                ? "text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950"
-                                : "text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950"
+                              ? "text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950"
+                              : "text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950"
                               }`}
                           >
                             {quiz.domain}
                           </span>
                           <span
                             className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${quiz.difficulty === "Hard"
-                                ? "bg-rose-100 text-rose-700"
-                                : quiz.difficulty === "Easy"
-                                  ? "bg-emerald-100 text-emerald-700"
-                                  : "bg-amber-100 text-amber-700"
+                              ? "bg-rose-100 text-rose-700"
+                              : quiz.difficulty === "Easy"
+                                ? "bg-emerald-100 text-emerald-700"
+                                : "bg-amber-100 text-amber-700"
                               }`}
                           >
                             {quiz.difficulty}
@@ -321,10 +321,10 @@ const Quizzes = () => {
                         <button
                           onClick={() => navigate(`/quiz/${quiz._id}`)}
                           className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 hover:shadow-md transition-all cursor-pointer ${isDiag
-                              ? "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-md"
-                              : canReattempt
-                                ? "bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700"
-                                : "bg-gradient-to-r from-blue-700 to-indigo-700"
+                            ? "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-md"
+                            : canReattempt
+                              ? "bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700"
+                              : "bg-gradient-to-r from-blue-700 to-indigo-700"
                             }`}
                         >
                           {canReattempt ? <FaRedo size={10} /> : <FaPlay size={10} />}
@@ -399,10 +399,10 @@ const Quizzes = () => {
                             <div className="flex items-center gap-1.5">
                               <span
                                 className={`px-2.5 py-1 rounded-lg text-[11px] font-black ${sc >= 75
-                                    ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/40"
-                                    : sc >= 60
-                                      ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300/40"
-                                      : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300/40"
+                                  ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-300/40"
+                                  : sc >= 60
+                                    ? "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300 border border-blue-300/40"
+                                    : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300/40"
                                   }`}
                               >
                                 Grade {grade}

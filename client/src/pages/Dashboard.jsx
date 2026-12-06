@@ -1319,8 +1319,8 @@ const Dashboard = () => {
                       <div className="flex flex-wrap items-center gap-2.5 mt-3 text-xs font-semibold">
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border ${isQuizCompleted
-                              ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                              : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                            : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
                             }`}
                         >
                           {isQuizCompleted ? (
@@ -1334,8 +1334,8 @@ const Dashboard = () => {
                         </span>
                         <span
                           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border ${isInterviewCompleted
-                              ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
-                              : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
+                            ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                            : "bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800"
                             }`}
                         >
                           {isInterviewCompleted ? (
@@ -1429,12 +1429,12 @@ const Dashboard = () => {
                           </span>
                           <span
                             className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${!isSignupAssignmentComplete
-                                ? "bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400"
-                                : d.score >= 75
-                                  ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-600"
-                                  : d.score >= 50
-                                    ? "bg-blue-100 dark:bg-blue-950 text-blue-600"
-                                    : "bg-rose-100 dark:bg-rose-950 text-rose-600"
+                              ? "bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400"
+                              : d.score >= 75
+                                ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-600"
+                                : d.score >= 50
+                                  ? "bg-blue-100 dark:bg-blue-950 text-blue-600"
+                                  : "bg-rose-100 dark:bg-rose-950 text-rose-600"
                               }`}
                           >
                             {!isSignupAssignmentComplete
@@ -1472,12 +1472,12 @@ const Dashboard = () => {
                         <div className="w-full bg-slate-200 dark:bg-slate-700 h-2 rounded-full overflow-hidden">
                           <div
                             className={`h-full rounded-full transition-all ${!isSignupAssignmentComplete
-                                ? "bg-rose-400"
-                                : d.score >= 75
-                                  ? "bg-emerald-500"
-                                  : d.score >= 50
-                                    ? "bg-blue-500"
-                                    : "bg-rose-500"
+                              ? "bg-rose-400"
+                              : d.score >= 75
+                                ? "bg-emerald-500"
+                                : d.score >= 50
+                                  ? "bg-blue-500"
+                                  : "bg-rose-500"
                               }`}
                             style={{ width: `${Math.max(0, d.score)}%` }}
                           />
@@ -1805,10 +1805,10 @@ const Dashboard = () => {
                     <div
                       key={idx}
                       className={`p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-3.5 ${isCritical
-                          ? "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60 hover:border-rose-400"
-                          : isModerate
-                            ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/60 hover:border-amber-400"
-                            : "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60 hover:border-emerald-400"
+                        ? "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60 hover:border-rose-400"
+                        : isModerate
+                          ? "bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/60 hover:border-amber-400"
+                          : "bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60 hover:border-emerald-400"
                         }`}
                     >
                       <div className="space-y-2">
@@ -1818,10 +1818,10 @@ const Dashboard = () => {
                           </span>
                           <span
                             className={`text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full ${isCritical
-                                ? "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300"
-                                : isModerate
-                                  ? "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300"
-                                  : "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
+                              ? "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300"
+                              : isModerate
+                                ? "bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300"
+                                : "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
                               }`}
                           >
                             {isCritical ? "Critical Gap" : isModerate ? "Moderate Deficit" : "Benchmark Satisfied"}

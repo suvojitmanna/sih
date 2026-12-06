@@ -131,31 +131,28 @@ const LearningPath = () => {
           <div className="flex bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-bold">
             <button
               onClick={() => setActiveTab("personalized")}
-              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
-                activeTab === "personalized"
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${activeTab === "personalized"
                   ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
+                }`}
             >
               {t("learningPath.tabPersonalized", "My Pathway")}
             </button>
             <button
               onClick={() => setActiveTab("igot")}
-              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
-                activeTab === "igot"
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${activeTab === "igot"
                   ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
+                }`}
             >
               {t("learningPath.tabIgot", "iGOT Karmayogi")}
             </button>
             <button
               onClick={() => setActiveTab("tpac")}
-              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${
-                activeTab === "tpac"
+              className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer ${activeTab === "tpac"
                   ? "bg-white dark:bg-slate-900 text-blue-700 dark:text-blue-400 shadow-xs"
                   : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
-              }`}
+                }`}
             >
               {t("learningPath.tabTpac", "NSSTA TPAC Calendar")}
             </button>

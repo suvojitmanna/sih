@@ -84,7 +84,8 @@ const defaultToolRegistry = {
       type: "function",
       function: {
         name: "get_platform_info",
-        description: "Returns basic information about the MoSPI-NSSTA learning platform.",
+        description:
+          "Returns basic information about the MoSPI-NSSTA learning platform.",
         parameters: {
           type: "object",
           properties: {},
@@ -106,9 +107,10 @@ export const runOllamaAgent = async ({
   model = DEFAULT_MODEL,
   maxSteps = 4,
 }) => {
-  const conversation = Array.isArray(messages) && messages.length > 0
-    ? [...messages]
-    : [{ role: "user", content: prompt }];
+  const conversation =
+    Array.isArray(messages) && messages.length > 0
+      ? [...messages]
+      : [{ role: "user", content: prompt }];
 
   if (!conversation.length || !conversation[0]?.content) {
     throw new Error("A prompt or non-empty messages array is required.");
