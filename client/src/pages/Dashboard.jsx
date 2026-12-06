@@ -732,7 +732,7 @@ const Dashboard = () => {
       <Navbar />
 
       <PageTransition skeletonType="dashboard" isLoading={loading}>
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-16 space-y-6">
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-18 pb-10 space-y-6">
 
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-slate-500 dark:text-slate-400">

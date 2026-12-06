@@ -101,6 +101,7 @@ export const uploadMaterial = async (req, res) => {
           isOfficial: false,
           sourceMaterialId: material._id,
           createdBy: userId,
+          assignedTo: isOfficerUploader ? null : userId,
           timeLimitMinutes: Math.max(5, generatedMcqs.length * 2),
           isGeneratedByAI: true,
           isPublished: true,
@@ -201,6 +202,7 @@ export const generateMcqsFromMaterial = async (req, res) => {
     });
 
     const userId = req.userId || req.user?._id || material.uploadedBy || null;
+    const isOfficerUploader = req.user?.role === "admin" || req.user?.role === "trainer";
     const quiz = await Quiz.create({
       title: `${material.title} - Diagnostic Assessment`,
       domain: material.domain,
@@ -218,6 +220,7 @@ export const generateMcqsFromMaterial = async (req, res) => {
       isOfficial: false,
       sourceMaterialId: material._id,
       createdBy: userId,
+      assignedTo: isOfficerUploader ? null : userId,
       timeLimitMinutes: Math.max(5, mcqs.length * 2),
       isGeneratedByAI: true,
       isPublished: true,

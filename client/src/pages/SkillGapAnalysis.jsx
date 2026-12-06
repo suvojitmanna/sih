@@ -326,15 +326,7 @@ const SkillGapAnalysis = () => {
       <Navbar />
 
       <PageTransition>
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-20 space-y-6">
-          <div className="flex items-center justify-between">
-            <BackButton fallbackUrl="/dashboard" label="Back to Dashboard" />
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-              <BsBullseye className="text-blue-600 dark:text-blue-400" />
-              <span>MoSPI NSSTA • Cadre Competency Gap Analytics</span>
-            </div>
-          </div>
-
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-15 pb-15 space-y-6">
           <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs">
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
 
@@ -384,8 +376,8 @@ const SkillGapAnalysis = () => {
                   <button
                     onClick={handleDownloadDossier}
                     className={`px-4 py-3 rounded-2xl text-xs font-bold shadow-md transition-all flex items-center gap-2 cursor-pointer ${isIntakePending
-                        ? "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700"
-                        : "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-emerald-600/30"
+                      ? "bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border border-slate-300 dark:border-slate-700"
+                      : "bg-emerald-600 hover:bg-emerald-700 text-white hover:shadow-emerald-600/30"
                       }`}
                   >
                     <FaFilePdf size={13} className={isIntakePending ? "text-slate-400" : "text-white"} />
@@ -553,8 +545,8 @@ const SkillGapAnalysis = () => {
                       <button
                         onClick={() => setBenchmarkViewMode("circles")}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${benchmarkViewMode === "circles"
-                            ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
+                          : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                           }`}
                       >
                         <BsCircleHalf size={12} />
@@ -564,8 +556,8 @@ const SkillGapAnalysis = () => {
                       <button
                         onClick={() => setBenchmarkViewMode("bars")}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all cursor-pointer ${benchmarkViewMode === "bars"
-                            ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
-                            : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
+                          ? "bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-xs"
+                          : "text-slate-500 hover:text-slate-900 dark:hover:text-white"
                           }`}
                       >
                         <BsBarChartSteps size={12} />
@@ -812,8 +804,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("all_required")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "all_required"
-                          ? "bg-blue-600 text-white shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-blue-600 text-white shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <span>Required Skills</span>
@@ -825,8 +817,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("on_target")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "on_target"
-                          ? "bg-emerald-600 text-white shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-emerald-600 text-white shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <FaCheckCircle size={11} />
@@ -839,8 +831,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("strong")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "strong"
-                          ? "bg-indigo-600 text-white shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-indigo-600 text-white shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <FaStar size={11} />
@@ -853,8 +845,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("needs_improvement")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "needs_improvement"
-                          ? "bg-amber-600 text-white shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-amber-600 text-white shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <FaExclamationTriangle size={11} />
@@ -867,8 +859,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("critical")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "critical"
-                          ? "bg-rose-600 text-white shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-rose-600 text-white shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <BsExclamationOctagonFill size={11} />
@@ -881,8 +873,8 @@ const SkillGapAnalysis = () => {
                     <button
                       onClick={() => setActiveTab("all_gaps")}
                       className={`px-3.5 py-2 rounded-xl transition-all cursor-pointer flex items-center gap-2 ${activeTab === "all_gaps"
-                          ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
-                          : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
+                        ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"
+                        : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                         }`}
                     >
                       <span>All Gaps</span>
@@ -951,10 +943,10 @@ const SkillGapAnalysis = () => {
                         <div
                           key={idx}
                           className={`bg-white dark:bg-slate-900 border rounded-3xl p-5 shadow-xs transition-all space-y-4 ${isCritical
-                              ? "border-rose-300/80 dark:border-rose-900/60 hover:shadow-rose-500/10"
-                              : isNeedsImprovement
-                                ? "border-amber-200/80 dark:border-amber-900/40 hover:shadow-amber-500/10"
-                                : "border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-800"
+                            ? "border-rose-300/80 dark:border-rose-900/60 hover:shadow-rose-500/10"
+                            : isNeedsImprovement
+                              ? "border-amber-200/80 dark:border-amber-900/40 hover:shadow-amber-500/10"
+                              : "border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-800"
                             }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -1002,10 +994,10 @@ const SkillGapAnalysis = () => {
                             <div className="relative w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
                               <div
                                 className={`h-full rounded-full transition-all duration-500 ${isOnTarget
-                                    ? "bg-emerald-500"
-                                    : isCritical
-                                      ? "bg-rose-500"
-                                      : "bg-amber-500"
+                                  ? "bg-emerald-500"
+                                  : isCritical
+                                    ? "bg-rose-500"
+                                    : "bg-amber-500"
                                   }`}
                                 style={{ width: `${Math.min(100, skill.currentScore)}%` }}
                               />
@@ -1020,10 +1012,10 @@ const SkillGapAnalysis = () => {
                               <span className="text-slate-500">Benchmark Gap Delta:</span>
                               <span
                                 className={`${skill.deltaScore >= 0
-                                    ? "text-emerald-600 dark:text-emerald-400"
-                                    : skill.deltaScore >= -20
-                                      ? "text-amber-600 dark:text-amber-400"
-                                      : "text-rose-600 dark:text-rose-400"
+                                  ? "text-emerald-600 dark:text-emerald-400"
+                                  : skill.deltaScore >= -20
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-rose-600 dark:text-rose-400"
                                   }`}
                               >
                                 {skill.deltaScore >= 0

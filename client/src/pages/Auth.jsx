@@ -236,7 +236,7 @@ const Auth = ({ isModel = false }) => {
         if (userData.role === "trainer" || userData.role === "admin") {
           navigate("/admin", { replace: true });
         } else {
-          navigate("/dashboard", { replace: true });
+          navigate("/dashboard", { replace: true, state: { fromAuth: true } });
         }
       }
     }
@@ -407,7 +407,7 @@ const Auth = ({ isModel = false }) => {
           if (loggedUser.role === "trainer" || loggedUser.role === "admin") {
             navigate("/admin");
           } else {
-            navigate("/dashboard");
+            navigate("/dashboard", { state: { fromAuth: true } });
           }
         }
       }
@@ -503,7 +503,7 @@ const Auth = ({ isModel = false }) => {
             if (data.user?.role === "trainer" || data.user?.role === "admin") {
               navigate("/admin");
             } else {
-              navigate("/dashboard");
+              navigate("/dashboard", { state: { fromAuth: true } });
             }
           }
         }
@@ -718,7 +718,7 @@ const Auth = ({ isModel = false }) => {
         if (data.user?.role === "trainer" || data.user?.role === "admin") {
           navigate("/admin");
         } else {
-          navigate("/dashboard");
+          navigate("/dashboard", { state: { fromAuth: true } });
         }
       }
     } catch (error) {

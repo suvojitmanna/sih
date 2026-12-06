@@ -37,9 +37,9 @@ export const ServerUrl = import.meta.env.VITE_BASE_URL || "http://localhost:5000
 const ProtectedRoute = ({ children, loading, requireAdmin = false }) => {
   const userData = useSelector((state) => state.user.userData);
   const location = useLocation();
-  const { isAssessmentAllowed, triggerLockedError } = useDiagnostic();
+  const { isAssessmentAllowed, triggerLockedError, isDiagnosticReady } = useDiagnostic();
 
-  if (loading) {
+  if (loading || !isDiagnosticReady) {
     return (
       <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm">
         <div className="flex flex-col items-center gap-3">
@@ -67,7 +67,9 @@ const ProtectedRoute = ({ children, loading, requireAdmin = false }) => {
   }
 
   if (!isAssessmentAllowed(location.pathname)) {
-    triggerLockedError();
+    if (!location.state?.fromAuth) {
+      triggerLockedError();
+    }
     return <Navigate to="/" replace />;
   }
 
@@ -98,9 +100,9 @@ const PublicRoute = ({ children, loading }) => {
 
 const AuthRoute = ({ loading }) => {
   const userData = useSelector((state) => state.user.userData);
-  const { isIntakePending } = useDiagnostic();
+  const { isIntakePending, isDiagnosticReady } = useDiagnostic();
 
-  if (loading) {
+  if (loading || !isDiagnosticReady) {
     return (
       <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm">
         <div className="flex flex-col items-center gap-3">

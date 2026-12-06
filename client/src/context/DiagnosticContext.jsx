@@ -16,9 +16,22 @@ export const DiagnosticProvider = ({ children }) => {
   const { userData } = useSelector((state) => state.user);
   const [diagnosticStatus, setDiagnosticStatus] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [fetchedForUserId, setFetchedForUserId] = useState(null);
+
+  const currentUserId = userData?._id || userData?.id || null;
+  const requiresDiagnosticCheck = Boolean(
+    userData &&
+    userData.isProfileCompleted &&
+    userData.role !== "admin" &&
+    userData.role !== "trainer"
+  );
 
   const fetchDiagnosticStatus = useCallback(async () => {
-    if (!userData || !userData.isProfileCompleted) return;
+    if (!requiresDiagnosticCheck) {
+      setDiagnosticStatus(null);
+      setFetchedForUserId(null);
+      return;
+    }
     try {
       setLoading(true);
       const res = await axios.get(
@@ -34,8 +47,14 @@ export const DiagnosticProvider = ({ children }) => {
       console.warn("Failed to fetch diagnostic status:", err.message);
     } finally {
       setLoading(false);
+      setFetchedForUserId(currentUserId || "authenticated");
     }
-  }, [userData]);
+  }, [requiresDiagnosticCheck, currentUserId]);
+
+  const isDiagnosticReady = Boolean(
+    !requiresDiagnosticCheck ||
+    fetchedForUserId === (currentUserId || "authenticated")
+  );
 
   useEffect(() => {
     fetchDiagnosticStatus();
@@ -134,6 +153,7 @@ export const DiagnosticProvider = ({ children }) => {
       value={{
         diagnosticStatus,
         loadingDiagnostic: loading,
+        isDiagnosticReady,
         fetchDiagnosticStatus,
         isIntakeComplete,
         isIntakePending,

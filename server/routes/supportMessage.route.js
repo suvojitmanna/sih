@@ -6,6 +6,7 @@ import {
   sendOfficerMessage,
   sendAdminReply,
   getOfficerMessages,
+  markOfficerMessagesRead,
   getAdminConversationsList,
   getConversationForOfficer,
   broadcastAnnouncement,
@@ -30,6 +31,7 @@ supportRouter.post(
   sendOfficerMessage,
 );
 supportRouter.get("/officer/messages", isAuth, getOfficerMessages);
+supportRouter.post("/officer/mark-read", isAuth, markOfficerMessagesRead);
 supportRouter.get("/broadcasts", isAuth, getBroadcastAnnouncements);
 
 supportRouter.get(

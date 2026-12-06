@@ -44,6 +44,7 @@ export const generateAiQuiz = async (req, res) => {
             timeLimitMinutes: generatedData.timeLimitMinutes || Math.max(5, count * 2),
             questions: safeQuestions,
             createdBy: userId,
+            assignedTo: userId,
             isGeneratedByAI: true,
             isPublished: true,
         });
@@ -67,9 +68,9 @@ export const getQuizzes = async (req, res) => {
 
         if (userId) {
             query.$or = [
-                { isDiagnostic: false },
-                { isDiagnostic: { $exists: false } },
-                { isDiagnostic: true, assignedTo: userId },
+                { assignedTo: userId },
+                { assignedTo: null, isDiagnostic: { $ne: true } },
+                { assignedTo: { $exists: false }, isDiagnostic: { $ne: true } },
             ];
 
             if (includeMastered !== "true") {
@@ -103,7 +104,21 @@ export const getQuizzes = async (req, res) => {
         if (difficulty) query.difficulty = difficulty;
         if (topic) query.topic = { $regex: topic, $options: "i" };
 
-        const quizzes = await Quiz.find(query).sort({ isDiagnostic: -1, createdAt: -1 }).limit(50);
+        const rawQuizzes = await Quiz.find(query)
+            .populate("createdBy", "role")
+            .sort({ isDiagnostic: -1, createdAt: -1 })
+            .limit(50);
+
+        const quizzes = rawQuizzes.filter((q) => {
+            if (q.assignedTo) {
+                return String(q.assignedTo) === String(userId);
+            }
+            // Hide legacy learner-generated quizzes from other learners
+            if (q.createdBy && q.createdBy.role === "learner" && String(q.createdBy._id) !== String(userId)) {
+                return false;
+            }
+            return true;
+        });
 
         return res.status(200).json({
             success: true,
@@ -114,12 +129,29 @@ export const getQuizzes = async (req, res) => {
     }
 };
 
+const canUserAccessQuiz = (quiz, req) => {
+    const userId = req.userId || req.user?._id;
+    const role = req.user?.role;
+    if (role === "admin" || role === "trainer") return true;
+    if (quiz.assignedTo) {
+        return String(quiz.assignedTo) === String(userId);
+    }
+    if (quiz.createdBy && quiz.createdBy.role === "learner" && String(quiz.createdBy._id) !== String(userId)) {
+        return false;
+    }
+    return true;
+};
+
 export const getQuizById = async (req, res) => {
     try {
         const { id } = req.params;
-        const quiz = await Quiz.findById(id);
+        const quiz = await Quiz.findById(id).populate("createdBy", "role");
         if (!quiz) {
             return res.status(404).json({ success: false, message: "Quiz not found" });
+        }
+
+        if (!canUserAccessQuiz(quiz, req)) {
+            return res.status(403).json({ success: false, message: "You do not have access to this quiz" });
         }
 
         return res.status(200).json({
@@ -137,9 +169,25 @@ export const submitQuizAttempt = async (req, res) => {
         const { userAnswers = [], timeTakenSeconds = 60, tabSwitchCount = 0 } = req.body;
         const userId = req.userId || req.user?._id;
 
-        const quiz = await Quiz.findById(id);
+        const quiz = await Quiz.findById(id).populate("createdBy", "role");
         if (!quiz) {
             return res.status(404).json({ success: false, message: "Quiz not found" });
+        }
+
+        if (!canUserAccessQuiz(quiz, req)) {
+            return res.status(403).json({ success: false, message: "You do not have access to this quiz" });
+        }
+
+        const alreadyMastered = await QuizAttempt.findOne({
+            userId,
+            quizId: quiz._id,
+            $or: [{ score: { $gte: 75 } }, { accuracy: { $gte: 75 } }],
+        });
+        if (alreadyMastered) {
+            return res.status(400).json({
+                success: false,
+                message: "You have already scored 75% or higher on this quiz. Reattempt is only available when score is below 75%.",
+            });
         }
 
         const evaluation = await evaluateQuizSubmission({

@@ -160,14 +160,7 @@ const JobReadinessReport = () => {
       <Navbar />
 
       <PageTransition>
-        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-20 space-y-6">
-          <div className="flex items-center justify-between">
-            <BackButton fallbackUrl="/dashboard" label="Back to Dashboard" />
-            <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
-              <FaBriefcase className="text-blue-600 dark:text-blue-400" />
-              <span>MoSPI NSSTA • Cadre Advancement & Deployment Audit</span>
-            </div>
-          </div>
+        <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-15 pb-15 space-y-6">
 
           <div className="relative overflow-hidden bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xs">
             <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />

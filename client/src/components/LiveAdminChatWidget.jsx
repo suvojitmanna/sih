@@ -104,6 +104,39 @@ const LiveAdminChatWidget = () => {
   const [lastMessageCount, setLastMessageCount] = useState(0);
   const messagesContainerRef = useRef(null);
   const chatWindowRef = useRef(null);
+  const markingReadRef = useRef(false);
+
+  const getSeenStorageKey = () =>
+    userData?._id ? `sankhya_seen_support_msgs_${userData._id}` : null;
+
+  const getSeenMessageIds = () => {
+    const key = getSeenStorageKey();
+    if (!key) return new Set();
+    try {
+      const raw = localStorage.getItem(key);
+      return new Set(raw ? JSON.parse(raw) : []);
+    } catch {
+      return new Set();
+    }
+  };
+
+  const saveSeenMessageIds = (ids) => {
+    const key = getSeenStorageKey();
+    if (!key || !ids.length) return;
+    try {
+      const existing = getSeenMessageIds();
+      ids.forEach((id) => existing.add(id));
+      localStorage.setItem(key, JSON.stringify(Array.from(existing)));
+    } catch {
+      // Ignore storage quota errors
+    }
+  };
+
+  const isUnreadAdminMessage = (m, seenSet) =>
+    m.senderRole === "admin" &&
+    !m.isRead &&
+    !seenSet.has(m._id) &&
+    (!userData?._id || m.senderId?.toString() !== userData._id.toString());
   const dragControls = useDragControls();
   const isDraggingRef = useRef(false);
   const x = useMotionValue(0);
@@ -248,19 +281,16 @@ const LiveAdminChatWidget = () => {
       if (data.success) {
         const msgs = data.messages || [];
         setMessages(msgs);
+        const seenSet = getSeenMessageIds();
 
         if (msgs.length > lastMessageCount) {
           if (lastMessageCount > 0) {
             const newAdminMsgs = msgs
               .slice(lastMessageCount)
-              .filter(
-                (m) =>
-                  m.senderRole === "admin" &&
-                  (!userData?._id || m.senderId?.toString() !== userData._id.toString()),
-              );
+              .filter((m) => isUnreadAdminMessage(m, seenSet));
             if (newAdminMsgs.length > 0) {
               playChime();
-              if (!isOpen) {
+              if (!isOpen || isMinimized) {
                 setUnreadCount((prev) => prev + newAdminMsgs.length);
                 const firstNew = newAdminMsgs[0];
                 if (firstNew.isBroadcast) {
@@ -295,13 +325,8 @@ const LiveAdminChatWidget = () => {
               }
             }
           } else if (lastMessageCount === 0) {
-            const unread = msgs.filter(
-              (m) =>
-                m.senderRole === "admin" &&
-                !m.isRead &&
-                (!userData?._id || m.senderId?.toString() !== userData._id.toString()),
-            );
-            if (unread.length > 0 && !isOpen) {
+            const unread = msgs.filter((m) => isUnreadAdminMessage(m, seenSet));
+            if (unread.length > 0 && (!isOpen || isMinimized)) {
               setUnreadCount(unread.length);
             }
           }
@@ -329,11 +354,42 @@ const LiveAdminChatWidget = () => {
   };
 
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && !isMinimized) {
       setUnreadCount(0);
       scrollToBottom();
+
+      const seenSet = getSeenMessageIds();
+      const unseenAdminIds = messages
+        .filter((m) => isUnreadAdminMessage(m, seenSet))
+        .map((m) => m._id)
+        .filter(Boolean);
+
+      if (unseenAdminIds.length > 0 && !markingReadRef.current) {
+        saveSeenMessageIds(unseenAdminIds);
+        setMessages((prev) =>
+          prev.map((m) =>
+            unseenAdminIds.includes(m._id) ? { ...m, isRead: true } : m,
+          ),
+        );
+        markingReadRef.current = true;
+        axios
+          .post(
+            `${ServerUrl}/api/support/officer/mark-read`,
+            {},
+            { withCredentials: true },
+          )
+          .then(() => {
+            window.dispatchEvent(new Event("support-message-sent"));
+          })
+          .catch((err) => {
+            console.warn("Failed to mark support messages read:", err?.message);
+          })
+          .finally(() => {
+            markingReadRef.current = false;
+          });
+      }
     }
-  }, [isOpen, messages]);
+  }, [isOpen, isMinimized, messages]);
 
   const handleSendMessage = async (e) => {
     e.preventDefault();

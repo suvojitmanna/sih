@@ -136,9 +136,55 @@ export const getOfficerMessages = async (req, res) => {
     const userId = req.user._id;
     const userJobRole = req.user.jobRole || "";
 
+    const roleBroadcastMatch = {
+      isBroadcast: true,
+      $or: [
+        { targetRole: "All" },
+        { targetRole: { $exists: false } },
+        { targetRole: "" },
+        ...(userJobRole ? [{ targetRole: userJobRole }] : []),
+      ],
+    };
+
+    const rawMessages = await SupportMessage.find({
+      $or: [
+        { senderId: userId },
+        { recipientId: userId },
+        roleBroadcastMatch,
+      ],
+    })
+      .sort({ createdAt: 1 })
+      .lean();
+
+    const userIdStr = userId.toString();
+    const messages = rawMessages.map((msg) => {
+      const readByUser =
+        Array.isArray(msg.readBy) &&
+        msg.readBy.some((id) => id.toString() === userIdStr);
+      return {
+        ...msg,
+        isRead: Boolean(msg.isRead || readByUser),
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      messages,
+    });
+  } catch (error) {
+    console.error("[GET OFFICER MESSAGES ERROR]", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+export const markOfficerMessagesRead = async (req, res) => {
+  try {
+    const userId = req.user._id;
+    const userJobRole = req.user.jobRole || "";
+
     await SupportMessage.updateMany(
       { recipientId: userId, isRead: false },
-      { $set: { isRead: true } },
+      { $set: { isRead: true }, $addToSet: { readBy: userId } },
     );
 
     const roleBroadcastMatch = {
@@ -151,20 +197,13 @@ export const getOfficerMessages = async (req, res) => {
       ],
     };
 
-    const messages = await SupportMessage.find({
-      $or: [
-        { senderId: userId },
-        { recipientId: userId },
-        roleBroadcastMatch,
-      ],
-    }).sort({ createdAt: 1 });
-
-    return res.status(200).json({
-      success: true,
-      messages,
+    await SupportMessage.updateMany(roleBroadcastMatch, {
+      $addToSet: { readBy: userId },
     });
+
+    return res.status(200).json({ success: true });
   } catch (error) {
-    console.error("[GET OFFICER MESSAGES ERROR]", error);
+    console.error("[MARK OFFICER MESSAGES READ ERROR]", error);
     return res.status(500).json({ success: false, message: error.message });
   }
 };

@@ -3,6 +3,7 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import BackButton from "../components/BackButton";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
 import { ServerUrl } from "../App";
 import axios from "axios";
 import toast from "react-hot-toast";
@@ -13,6 +14,7 @@ import {
   FaClock,
   FaCheckCircle,
   FaHandSparkles,
+  FaRedo,
 } from "react-icons/fa";
 import { BsShieldCheck } from "react-icons/bs";
 import { CardGridSkeleton } from "../components/SkeletonLoader";
@@ -31,28 +33,39 @@ const SAMPLE_TOPICS = [
 const Quizzes = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const currentUserId = useSelector((state) => state.user?.userData?._id);
   const [activeTab, setActiveTab] = useState("explore");
   const [quizzes, setQuizzes] = useState([]);
   const [myAttempts, setMyAttempts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const isQuizMastered = (quiz) => {
-    if (!quiz) return false;
-    const targetId = String(quiz._id || "");
-    const targetTitle = (quiz.title || "").trim().toLowerCase();
+  const getMatchingAttempts = (targetId, targetTitle) => {
+    const normId = String(targetId || "");
+    const normTitle = (targetTitle || "").trim().toLowerCase();
 
-    return (myAttempts || []).some((att) => {
+    return (myAttempts || []).filter((att) => {
       const attQuizId = String(
         (att.quizId && typeof att.quizId === "object" ? att.quizId._id : att.quizId) || ""
       );
       const attTitle = (att.quizTitle || "").trim().toLowerCase();
 
-      const isIdMatch = Boolean(targetId && attQuizId && targetId === attQuizId);
-      const isTitleMatch = Boolean(targetTitle && attTitle && targetTitle === attTitle);
-
-      const score = Number(att.score ?? att.accuracy ?? 0);
-      return (isIdMatch || isTitleMatch) && score >= 75;
+      const isIdMatch = Boolean(normId && attQuizId && normId === attQuizId);
+      const isTitleMatch = Boolean(normTitle && attTitle && normTitle === attTitle);
+      return isIdMatch || isTitleMatch;
     });
+  };
+
+  const isQuizMastered = (quiz) => {
+    if (!quiz) return false;
+    return getMatchingAttempts(quiz._id, quiz.title).some((att) => {
+      const score = Number(att.score ?? att.accuracy ?? 0);
+      return score >= 75;
+    });
+  };
+
+  const getLatestAttemptForQuiz = (quiz) => {
+    const matches = getMatchingAttempts(quiz?._id, quiz?.title);
+    return matches.length > 0 ? matches[0] : null;
   };
 
   const availableQuizzes = (quizzes || []).filter((quiz) => !isQuizMastered(quiz));
@@ -84,6 +97,9 @@ const Quizzes = () => {
   };
 
   useEffect(() => {
+    setQuizzes([]);
+    setMyAttempts([]);
+    setLoading(true);
     fetchQuizzesAndAttempts();
 
     const handleRealtimeSync = () => {
@@ -99,7 +115,7 @@ const Quizzes = () => {
       window.removeEventListener("storage", handleRealtimeSync);
       window.removeEventListener("focus", handleRealtimeSync);
     };
-  }, []);
+  }, [currentUserId]);
 
   const handleGenerateQuiz = async (e) => {
     e.preventDefault();
@@ -136,15 +152,7 @@ const Quizzes = () => {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-19 pb-16 space-y-3">
-
-        <div className="flex items-center justify-between">
-          <BackButton fallbackUrl="/ai-models" label="Back to AI Models" />
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-            Diagnostic Assessments
-          </span>
-        </div>
-
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-15 pb-16 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xs">
           <div>
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider mb-2">
@@ -240,6 +248,8 @@ const Quizzes = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 {availableQuizzes.map((quiz) => {
                   const isDiag = quiz.isDiagnostic === true;
+                  const latestAttempt = getLatestAttemptForQuiz(quiz);
+                  const canReattempt = Boolean(latestAttempt);
                   return (
                     <div
                       key={quiz._id}
@@ -295,6 +305,13 @@ const Quizzes = () => {
                         <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-[11px] text-slate-600 dark:text-slate-400">
                           Topic: <strong>{quiz.topic}</strong>
                         </div>
+
+                        {canReattempt && (
+                          <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between">
+                            <span>Last Score: {latestAttempt.score}% (&lt; 75%)</span>
+                            <span className="uppercase text-[10px]">Reattempt Open</span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
@@ -305,11 +322,19 @@ const Quizzes = () => {
                           onClick={() => navigate(`/quiz/${quiz._id}`)}
                           className={`px-4 py-2 rounded-xl text-white font-bold text-xs flex items-center gap-1.5 hover:shadow-md transition-all cursor-pointer ${isDiag
                               ? "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 shadow-md"
-                              : "bg-gradient-to-r from-blue-700 to-indigo-700"
+                              : canReattempt
+                                ? "bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-700 hover:to-rose-700"
+                                : "bg-gradient-to-r from-blue-700 to-indigo-700"
                             }`}
                         >
-                          <FaPlay size={10} />
-                          <span>{isDiag ? "Start Diagnostic Intake" : "Start Assessment"}</span>
+                          {canReattempt ? <FaRedo size={10} /> : <FaPlay size={10} />}
+                          <span>
+                            {canReattempt
+                              ? "Reattempt Quiz"
+                              : isDiag
+                                ? "Start Diagnostic Intake"
+                                : "Start Assessment"}
+                          </span>
                         </button>
                       </div>
                     </div>
@@ -345,12 +370,18 @@ const Quizzes = () => {
                       <th className="p-3.5">Score</th>
                       <th className="p-3.5">Accuracy</th>
                       <th className="p-3.5">Result</th>
-                      <th className="p-3.5 rounded-r-xl">Date</th>
+                      <th className="p-3.5">Date</th>
+                      <th className="p-3.5 rounded-r-xl">Action</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                     {(myAttempts || []).map((att, idx) => {
                       const sc = att.score ?? 0;
+                      const attQuizId = String(
+                        (att.quizId && typeof att.quizId === "object" ? att.quizId._id : att.quizId) || ""
+                      );
+                      const masteredThisQuiz = isQuizMastered({ _id: attQuizId, title: att.quizTitle });
+                      const canReattemptRow = Boolean(attQuizId && sc < 75 && !masteredThisQuiz);
                       const grade =
                         sc >= 90 ? "A+" : sc >= 80 ? "A" : sc >= 70 ? "B" : sc >= 60 ? "C" : sc >= 50 ? "D" : "F";
                       return (
@@ -404,6 +435,21 @@ const Quizzes = () => {
                           </td>
                           <td className="p-3.5 text-slate-400 text-[11px]">
                             {new Date(att.createdAt).toLocaleDateString()}
+                          </td>
+                          <td className="p-3.5">
+                            {canReattemptRow ? (
+                              <button
+                                onClick={() => navigate(`/quiz/${attQuizId}`)}
+                                className="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold inline-flex items-center gap-1.5 shadow-xs transition cursor-pointer"
+                              >
+                                <FaRedo size={10} />
+                                <span>Reattempt</span>
+                              </button>
+                            ) : (
+                              <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                                {masteredThisQuiz ? "Mastered" : "—"}
+                              </span>
+                            )}
                           </td>
                         </tr>
                       );
