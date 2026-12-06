@@ -13,9 +13,14 @@ export const askAi = async (messages, options = {}) => {
 
     throw new Error("Empty response returned by local Ollama model.");
   } catch (error) {
-    console.error("[OLLAMA ASK AI ERROR]", error.message);
+    const details =
+      error?.response?.data?.error ||
+      (Array.isArray(error?.errors) && error.errors.length
+        ? error.errors.map((e) => e.message || e.code || String(e)).join("; ")
+        : error?.message || error?.code || "Connection failed");
+    console.error("[OLLAMA ASK AI ERROR]", details);
     throw new Error(
-      `Local Ollama AI error: ${error.message}. Ensure Ollama is running and your custom model is built.`,
+      `Local Ollama AI error: ${details}. Ensure Ollama is running and your custom model is built.`,
     );
   }
 };

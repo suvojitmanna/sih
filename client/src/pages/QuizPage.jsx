@@ -4,7 +4,7 @@ import Footer from "../components/Footer";
 import BackButton from "../components/BackButton";
 import ExamProctoringModal from "../components/ExamProctoringModal";
 import { useParams, useNavigate } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { setUserData } from "../redux/userSlice";
 import { ServerUrl } from "../App";
 import axios from "axios";
@@ -27,8 +27,10 @@ const QuizPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const currentUserId = useSelector((state) => state.user?.userData?._id);
 
   const [quiz, setQuiz] = useState(null);
+  const [userAttemptStats, setUserAttemptStats] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [userAnswers, setUserAnswers] = useState([]);
   const [timeLeft, setTimeLeft] = useState(600);
@@ -54,6 +56,13 @@ const QuizPage = () => {
   submittingRef.current = submitting;
 
   useEffect(() => {
+    setSubmitted(false);
+    submittedRef.current = false;
+    setResult(null);
+    setCurrentIdx(0);
+    setUserAttemptStats(null);
+    setLoading(true);
+
     const fetchQuiz = async () => {
       try {
         const { data } = await axios.get(`${ServerUrl}/api/quizzes/${id}`, {
@@ -61,6 +70,7 @@ const QuizPage = () => {
         });
         if (data.success && data.quiz) {
           setQuiz(data.quiz);
+          setUserAttemptStats(data.userAttemptStats || null);
           setUserAnswers(new Array(data.quiz.questions.length).fill(""));
           setTimeLeft((data.quiz.timeLimitMinutes || 10) * 60);
         } else {
@@ -75,7 +85,7 @@ const QuizPage = () => {
       }
     };
     fetchQuiz();
-  }, [id, navigate]);
+  }, [id, currentUserId, navigate]);
 
   const handleSubmitQuiz = async (isAuto = false) => {
     if (submittedRef.current || submittingRef.current) return;
@@ -115,6 +125,17 @@ const QuizPage = () => {
         submittedRef.current = true;
         setSubmitted(true);
         setShowTabSwitchModal(false);
+        const attemptScore = Math.max(
+          Number(data.attempt?.score ?? 0),
+          Number(data.attempt?.accuracy ?? 0),
+        );
+        setUserAttemptStats((prev) => ({
+          attemptsCount: (prev?.attemptsCount || 0) + 1,
+          latestScore: Number(data.attempt?.score ?? 0),
+          bestScore: Math.max(prev?.bestScore || 0, attemptScore),
+          isMastered: Math.max(prev?.bestScore || 0, attemptScore) >= 75,
+          canReattempt: Math.max(prev?.bestScore || 0, attemptScore) < 75,
+        }));
 
         if (data.user) {
           dispatch(
@@ -145,7 +166,7 @@ const QuizPage = () => {
   handleSubmitRef.current = handleSubmitQuiz;
 
   useEffect(() => {
-    if (submitted || loading || !quiz) return;
+    if (submitted || loading || !quiz || userAttemptStats?.isMastered) return;
 
     const handleContextMenu = (e) => {
       e.preventDefault();
@@ -321,7 +342,7 @@ const QuizPage = () => {
   }, [submitted, loading, quiz]);
 
   useEffect(() => {
-    if (!submitted && timeLeft > 0 && !loading) {
+    if (!submitted && timeLeft > 0 && !loading && !userAttemptStats?.isMastered) {
       const interval = setInterval(() => {
         setTimeLeft((prev) => {
           if (prev <= 1) {
@@ -334,7 +355,20 @@ const QuizPage = () => {
       }, 1000);
       return () => clearInterval(interval);
     }
-  }, [submitted, timeLeft, loading]);
+  }, [submitted, timeLeft, loading, userAttemptStats?.isMastered]);
+
+  const handleRetake = () => {
+    if (!quiz) return;
+    setSubmitted(false);
+    submittedRef.current = false;
+    setResult(null);
+    setCurrentIdx(0);
+    setUserAnswers(new Array(quiz.questions.length).fill(""));
+    setTimeLeft((quiz.timeLimitMinutes || 10) * 60);
+    tabSwitchCountRef.current = 0;
+    setTabSwitchCount(0);
+    setShowTabSwitchModal(false);
+  };
 
   const handleSelectOption = (opt) => {
     const updated = [...userAnswers];
@@ -357,6 +391,41 @@ const QuizPage = () => {
             Loading NSSTA Assessment...
           </span>
         </div>
+      </div>
+    );
+  }
+
+  if (userAttemptStats?.isMastered && !submitted) {
+    return (
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col">
+        <Navbar />
+        <main className="flex-1 max-w-2xl w-full mx-auto px-4 pt-28 pb-16 flex items-center justify-center">
+          <div className="bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 rounded-3xl p-8 shadow-lg text-center space-y-4 w-full">
+            <div className="w-16 h-16 rounded-3xl bg-emerald-500 text-white flex items-center justify-center font-black text-xl mx-auto shadow-md">
+              {userAttemptStats.bestScore}%
+            </div>
+            <span className="inline-block px-3 py-1 rounded-full text-xs font-extrabold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+              75%+ Mastery Achieved
+            </span>
+            <h2 className="text-xl font-black text-slate-900 dark:text-white">
+              {quiz?.title}
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              You have already scored {userAttemptStats.bestScore}% on this assessment. Reattempts are only allowed when your score is below 75%.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <BackButton to="/quizzes" label="Back to Quizzes" />
+              <button
+                onClick={() => navigate("/dashboard")}
+                className="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 text-white text-xs font-bold flex items-center gap-2 shadow-md cursor-pointer"
+              >
+                <FaTachometerAlt size={12} />
+                <span>View Live Dashboard</span>
+              </button>
+            </div>
+          </div>
+        </main>
+        <Footer />
       </div>
     );
   }
@@ -395,9 +464,16 @@ const QuizPage = () => {
           <div className="space-y-6">
             <div className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-xs">
               <div>
-                <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 rounded-full uppercase">
-                  {quiz?.domain}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-extrabold text-blue-700 bg-blue-50 dark:bg-blue-950 px-2.5 py-0.5 rounded-full uppercase">
+                    {quiz?.domain}
+                  </span>
+                  {userAttemptStats?.canReattempt && (
+                    <span className="text-[10px] font-extrabold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950 px-2.5 py-0.5 rounded-full">
+                      Reattempt • Previous Score: {userAttemptStats.latestScore}% (&lt; 75%)
+                    </span>
+                  )}
+                </div>
                 <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1">
                   {quiz?.title}
                 </h1>
@@ -664,11 +740,11 @@ const QuizPage = () => {
 
                 {(result?.attempt?.score ?? 0) < 75 && (
                   <button
-                    onClick={() => window.location.reload()}
-                    className="px-5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2 cursor-pointer"
+                    onClick={handleRetake}
+                    className="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-xs font-bold text-white flex items-center gap-2 shadow-md cursor-pointer"
                   >
                     <FaRedo size={12} />
-                    <span>Retake Assessment</span>
+                    <span>Reattempt Quiz (&lt; 75%)</span>
                   </button>
                 )}
 

@@ -1,7 +1,16 @@
 import axios from "axios";
 
-const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
+const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://127.0.0.1:11434";
 const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "mospi-agent";
+
+const formatOllamaError = (error) => {
+  if (!error) return "Unknown Ollama error";
+  if (error.response?.data?.error) return String(error.response.data.error);
+  if (Array.isArray(error.errors) && error.errors.length > 0) {
+    return error.errors.map((e) => e.message || e.code || String(e)).join("; ");
+  }
+  return error.message || error.code || String(error);
+};
 
 export const checkOllamaHealth = async () => {
   try {
@@ -26,7 +35,7 @@ export const checkOllamaHealth = async () => {
       models: [],
       activeModel: DEFAULT_MODEL,
       hasActiveModel: false,
-      error: error.message,
+      error: formatOllamaError(error),
     };
   }
 };
@@ -52,10 +61,31 @@ export const chatWithOllama = async (messages, options = {}) => {
     payload.format = "json";
   }
 
-  const response = await axios.post(`${OLLAMA_BASE_URL}/api/chat`, payload, {
-    timeout: 180000,
-    proxy: false,
-  });
+  let response;
+  try {
+    response = await axios.post(`${OLLAMA_BASE_URL}/api/chat`, payload, {
+      timeout: 180000,
+      proxy: false,
+    });
+  } catch (err) {
+    const errMsg = formatOllamaError(err);
+    const isModelMissing =
+      err.response?.status === 404 || /model\s+['"]?.+?['"]?\s+not\s+found/i.test(errMsg);
+
+    if (isModelMissing && !options._fallbackAttempted) {
+      const health = await checkOllamaHealth();
+      if (health.running && health.models.length > 0) {
+        const fallbackModel =
+          health.models.find((m) => m.startsWith("qwen2.5")) || health.models[0];
+        return chatWithOllama(messages, {
+          ...options,
+          model: fallbackModel,
+          _fallbackAttempted: true,
+        });
+      }
+    }
+    throw new Error(errMsg);
+  }
 
   const content = response.data?.message?.content;
   if (!content) {

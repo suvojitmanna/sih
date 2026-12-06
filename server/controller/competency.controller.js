@@ -275,9 +275,43 @@ export const getDetailedSkillGapAnalysis = async (req, res) => {
     const requiredLevels = benchmark.requiredLevels || {};
     const availableCadres = Object.keys(ROLE_BENCHMARK_PROFILES);
 
-    const allQuizzes = await Quiz.find({ isDiagnostic: { $ne: true } })
-      .select("_id title topic domain difficulty questions")
-      .limit(60);
+    const masteredAttempts = await QuizAttempt.find({
+      userId,
+      $or: [{ score: { $gte: 75 } }, { accuracy: { $gte: 75 } }],
+    }).select("quizId");
+    const masteredQuizIds = masteredAttempts
+      .map((a) => a.quizId)
+      .filter(Boolean);
+
+    const rawQuizzes = await Quiz.find({
+      isDiagnostic: { $ne: true },
+      isPublished: true,
+      ...(masteredQuizIds.length > 0 ? { _id: { $nin: masteredQuizIds } } : {}),
+      $or: [
+        { assignedTo: userId },
+        { assignedTo: null },
+        { assignedTo: { $exists: false } },
+      ],
+    })
+      .populate("createdBy", "role")
+      .select("_id title topic domain difficulty questions assignedTo createdBy")
+      .limit(100);
+
+    const allQuizzes = rawQuizzes
+      .filter((q) => {
+        if (q.assignedTo) {
+          return String(q.assignedTo) === String(userId);
+        }
+        if (
+          q.createdBy &&
+          q.createdBy.role === "learner" &&
+          String(q.createdBy._id) !== String(userId)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .slice(0, 60);
 
     const igotCourses = await getIgotCourses();
 

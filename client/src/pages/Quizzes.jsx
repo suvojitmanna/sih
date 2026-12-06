@@ -44,21 +44,25 @@ const Quizzes = () => {
     const normTitle = (targetTitle || "").trim().toLowerCase();
 
     return (myAttempts || []).filter((att) => {
+      if (att.userId && currentUserId && String(att.userId) !== String(currentUserId)) {
+        return false;
+      }
       const attQuizId = String(
         (att.quizId && typeof att.quizId === "object" ? att.quizId._id : att.quizId) || ""
       );
+      if (normId && attQuizId) {
+        return normId === attQuizId;
+      }
       const attTitle = (att.quizTitle || "").trim().toLowerCase();
-
-      const isIdMatch = Boolean(normId && attQuizId && normId === attQuizId);
-      const isTitleMatch = Boolean(normTitle && attTitle && normTitle === attTitle);
-      return isIdMatch || isTitleMatch;
+      return Boolean(normTitle && attTitle && normTitle === attTitle);
     });
   };
 
   const isQuizMastered = (quiz) => {
     if (!quiz) return false;
+    if (quiz.myAttemptSummary?.isMastered) return true;
     return getMatchingAttempts(quiz._id, quiz.title).some((att) => {
-      const score = Number(att.score ?? att.accuracy ?? 0);
+      const score = Math.max(Number(att.score ?? 0), Number(att.accuracy ?? 0));
       return score >= 75;
     });
   };
@@ -80,6 +84,7 @@ const Quizzes = () => {
   const [genLoading, setGenLoading] = useState(false);
 
   const fetchQuizzesAndAttempts = async () => {
+    if (!currentUserId) return;
     try {
       const [qRes, aRes] = await Promise.all([
         axios.get(`${ServerUrl}/api/quizzes/list`, { withCredentials: true }),
@@ -88,7 +93,12 @@ const Quizzes = () => {
         }),
       ]);
       if (qRes.data.success) setQuizzes(qRes.data.quizzes || []);
-      if (aRes.data.success) setMyAttempts(aRes.data.attempts || []);
+      if (aRes.data.success) {
+        const userOnlyAttempts = (aRes.data.attempts || []).filter(
+          (att) => !att.userId || String(att.userId) === String(currentUserId)
+        );
+        setMyAttempts(userOnlyAttempts);
+      }
     } catch (error) {
       console.error("Quizzes fetch error:", error);
     } finally {
@@ -99,6 +109,10 @@ const Quizzes = () => {
   useEffect(() => {
     setQuizzes([]);
     setMyAttempts([]);
+    if (!currentUserId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     fetchQuizzesAndAttempts();
 
@@ -249,7 +263,13 @@ const Quizzes = () => {
                 {availableQuizzes.map((quiz) => {
                   const isDiag = quiz.isDiagnostic === true;
                   const latestAttempt = getLatestAttemptForQuiz(quiz);
-                  const canReattempt = Boolean(latestAttempt);
+                  const latestScore = latestAttempt
+                    ? Number(latestAttempt.score ?? latestAttempt.accuracy ?? 0)
+                    : quiz.myAttemptSummary?.latestScore ?? null;
+                  const canReattempt = Boolean(
+                    (quiz.myAttemptSummary?.canReattempt) ||
+                    (latestAttempt && latestScore !== null && latestScore < 75)
+                  );
                   return (
                     <div
                       key={quiz._id}
@@ -306,9 +326,9 @@ const Quizzes = () => {
                           Topic: <strong>{quiz.topic}</strong>
                         </div>
 
-                        {canReattempt && (
+                        {canReattempt && latestScore !== null && (
                           <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center justify-between">
-                            <span>Last Score: {latestAttempt.score}% (&lt; 75%)</span>
+                            <span>Last Score: {latestScore}% (&lt; 75%)</span>
                             <span className="uppercase text-[10px]">Reattempt Open</span>
                           </div>
                         )}
@@ -316,7 +336,7 @@ const Quizzes = () => {
 
                       <div className="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
                         <span className="text-[11px] font-bold text-slate-400">
-                          Pass Mark: 60%
+                          Reattempt allowed &lt; 75%
                         </span>
                         <button
                           onClick={() => navigate(`/quiz/${quiz._id}`)}

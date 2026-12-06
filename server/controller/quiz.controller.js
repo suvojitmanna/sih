@@ -84,38 +84,51 @@ export const generateAiQuiz = async (req, res) => {
 export const getQuizzes = async (req, res) => {
   try {
     const { domain, difficulty, topic, includeMastered } = req.query;
-    const userId = req.userId || req.user?._id;
-    const query = { isPublished: true };
+    const userId = req.user?._id || req.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
 
-    if (userId) {
-      query.$or = [
+    const userAttempts = await QuizAttempt.find({ userId })
+      .sort({ createdAt: -1 })
+      .select("quizId score accuracy createdAt");
+
+    const attemptStatsMap = new Map();
+    for (const att of userAttempts) {
+      const qid = att.quizId ? String(att.quizId) : "";
+      if (!qid) continue;
+      const sc = Math.max(Number(att.score ?? 0), Number(att.accuracy ?? 0));
+      const existing = attemptStatsMap.get(qid);
+      if (!existing) {
+        attemptStatsMap.set(qid, {
+          attemptsCount: 1,
+          latestScore: Number(att.score ?? 0),
+          bestScore: sc,
+        });
+      } else {
+        existing.attemptsCount += 1;
+        existing.bestScore = Math.max(existing.bestScore, sc);
+      }
+    }
+
+    const masteredIds = [];
+    for (const [qid, stats] of attemptStatsMap.entries()) {
+      if (stats.bestScore >= 75) {
+        masteredIds.push(qid);
+      }
+    }
+
+    const query = {
+      isPublished: true,
+      $or: [
         { assignedTo: userId },
         { assignedTo: null, isDiagnostic: { $ne: true } },
         { assignedTo: { $exists: false }, isDiagnostic: { $ne: true } },
-      ];
+      ],
+    };
 
-      if (includeMastered !== "true") {
-        const highScoringAttempts = await QuizAttempt.find({
-          userId,
-          $or: [{ score: { $gte: 75 } }, { accuracy: { $gte: 75 } }],
-        }).select("quizId quizTitle score accuracy");
-
-        const masteredIds = highScoringAttempts
-          .map((a) => a.quizId)
-          .filter(Boolean);
-        const masteredTitles = highScoringAttempts
-          .map((a) => a.quizTitle?.trim())
-          .filter(Boolean);
-
-        if (masteredIds.length > 0) {
-          query._id = { $nin: masteredIds };
-        }
-        if (masteredTitles.length > 0) {
-          query.title = { $nin: masteredTitles };
-        }
-      }
-    } else {
-      query.isDiagnostic = { $ne: true };
+    if (includeMastered !== "true" && masteredIds.length > 0) {
+      query._id = { $nin: masteredIds };
     }
 
     if (domain) query.domain = domain;
@@ -124,22 +137,39 @@ export const getQuizzes = async (req, res) => {
 
     const rawQuizzes = await Quiz.find(query)
       .populate("createdBy", "role")
-      .sort({ isDiagnostic: -1, createdAt: -1 })
-      .limit(50);
+      .sort({ isDiagnostic: -1, createdAt: -1 });
 
-    const quizzes = rawQuizzes.filter((q) => {
-      if (q.assignedTo) {
-        return String(q.assignedTo) === String(userId);
-      }
-      if (
-        q.createdBy &&
-        q.createdBy.role === "learner" &&
-        String(q.createdBy._id) !== String(userId)
-      ) {
-        return false;
-      }
-      return true;
-    });
+    const quizzes = rawQuizzes
+      .filter((q) => {
+        if (q.assignedTo) {
+          return String(q.assignedTo) === String(userId);
+        }
+        if (
+          q.createdBy &&
+          q.createdBy.role === "learner" &&
+          String(q.createdBy._id) !== String(userId)
+        ) {
+          return false;
+        }
+        return true;
+      })
+      .slice(0, 50)
+      .map((q) => {
+        const stats = attemptStatsMap.get(String(q._id));
+        const obj = q.toObject();
+        return {
+          ...obj,
+          myAttemptSummary: stats
+            ? {
+                attemptsCount: stats.attemptsCount,
+                latestScore: stats.latestScore,
+                bestScore: stats.bestScore,
+                isMastered: stats.bestScore >= 75,
+                canReattempt: stats.bestScore < 75,
+              }
+            : null,
+        };
+      });
 
     return res.status(200).json({
       success: true,
@@ -151,8 +181,9 @@ export const getQuizzes = async (req, res) => {
 };
 
 const canUserAccessQuiz = (quiz, req) => {
-  const userId = req.userId || req.user?._id;
+  const userId = req.user?._id || req.userId;
   const role = req.user?.role;
+  if (!userId) return false;
   if (role === "admin" || role === "trainer") return true;
   if (quiz.assignedTo) {
     return String(quiz.assignedTo) === String(userId);
@@ -170,6 +201,11 @@ const canUserAccessQuiz = (quiz, req) => {
 export const getQuizById = async (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.user?._id || req.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
+
     const quiz = await Quiz.findById(id).populate("createdBy", "role");
     if (!quiz) {
       return res
@@ -184,9 +220,31 @@ export const getQuizById = async (req, res) => {
       });
     }
 
+    const userAttempts = await QuizAttempt.find({ userId, quizId: quiz._id })
+      .sort({ createdAt: -1 })
+      .select("score accuracy createdAt");
+
+    const attemptsCount = userAttempts.length;
+    const latestScore = attemptsCount > 0 ? Number(userAttempts[0].score ?? 0) : null;
+    const bestScore =
+      attemptsCount > 0
+        ? Math.max(
+            ...userAttempts.map((a) =>
+              Math.max(Number(a.score ?? 0), Number(a.accuracy ?? 0)),
+            ),
+          )
+        : 0;
+
     return res.status(200).json({
       success: true,
       quiz,
+      userAttemptStats: {
+        attemptsCount,
+        latestScore,
+        bestScore,
+        isMastered: attemptsCount > 0 && bestScore >= 75,
+        canReattempt: attemptsCount > 0 && bestScore < 75,
+      },
     });
   } catch (error) {
     return res.status(500).json({ success: false, message: error.message });
@@ -201,7 +259,10 @@ export const submitQuizAttempt = async (req, res) => {
       timeTakenSeconds = 60,
       tabSwitchCount = 0,
     } = req.body;
-    const userId = req.userId || req.user?._id;
+    const userId = req.user?._id || req.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
 
     const quiz = await Quiz.findById(id).populate("createdBy", "role");
     if (!quiz) {
@@ -321,7 +382,10 @@ export const submitQuizAttempt = async (req, res) => {
 
 export const getMyQuizAttempts = async (req, res) => {
   try {
-    const userId = req.userId || req.user?._id;
+    const userId = req.user?._id || req.userId;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized" });
+    }
     const attempts = await QuizAttempt.find({ userId })
       .sort({ createdAt: -1 })
       .limit(100);
