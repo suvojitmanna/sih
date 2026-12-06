@@ -58,7 +58,7 @@ export const NavigationProvider = ({ children }) => {
 
   useEffect(() => {
     const root = document.body;
-    const isAuthPage = location.pathname === "/auth";
+    const isAuthPage = location.pathname === "/auth" || location.pathname === "/signup";
 
     if (navMode === "sidebar" && !isAuthPage) {
       root.classList.add("layout-mode-sidebar");

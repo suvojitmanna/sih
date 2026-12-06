@@ -1,5 +1,6 @@
 import genToken from "../config/token.js";
 import User from "../models/userModel.js";
+import axios from "axios";
 import {
   generateSecureOtp,
   sendSignupOtp,
@@ -568,9 +569,9 @@ export const verifyForgotPasswordOtp = async (req, res) => {
 export const googleAuth = async (req, res) => {
   const isProduction = process.env.NODE_ENV === "production";
   try {
-    let { name, email, image, accessToken } = req.body;
+    let { name, email, image, accessToken, mode = "login", role } = req.body;
 
-    if (!email && accessToken) {
+    if (accessToken) {
       try {
         const googleRes = await axios.get(
           "https://www.googleapis.com/oauth2/v3/userinfo",
@@ -585,6 +586,14 @@ export const googleAuth = async (req, res) => {
         }
       } catch (err) {
         console.error("[GOOGLE TOKEN VERIFY ERROR]", err.message);
+        if (err.response?.status === 401 || err.response?.status === 403) {
+          return res.status(401).json({
+            success: false,
+            code: "GOOGLE_TOKEN_EXPIRED",
+            message:
+              "Google authentication session expired. Please authenticate with Google again.",
+          });
+        }
       }
     }
 
@@ -596,30 +605,66 @@ export const googleAuth = async (req, res) => {
     }
 
     const normalizedEmail = email.toLowerCase().trim();
+    const authMode = mode === "signup" ? "signup" : "login";
     let user = await User.findOne({ email: normalizedEmail });
+    const isSignedUp = Boolean(
+      user && (user.emailVerified || user.isProfileCompleted),
+    );
 
-    if (!user) {
-      user = await User.create({
-        name: name || "Statistical Officer",
+    if (authMode === "login" && !isSignedUp) {
+      return res.status(404).json({
+        success: false,
+        requiresSignup: true,
+        isRegistered: false,
         email: normalizedEmail,
+        name: name || "",
         image: image || "",
-        picture: image || "",
-        emailVerified: true,
-        provider: "google",
-        role: "learner",
-        designation: "Statistical Officer",
-        department: "National Sample Survey Office (NSSO)",
-        jobRole: "Indian Statistical Service (ISS) Officer",
-        targetCadre: "Indian Statistical Service (ISS) Officer",
-        isProfileCompleted: false,
-        overallCompetencyScore: 0,
-        overallLevel: "Novice",
-        learningHours: 0,
-        quizzesCompleted: 0,
-        competencies: generateDefaultCompetencies(
-          "Indian Statistical Service (ISS) Officer",
-        ),
+        message: `No account found for ${normalizedEmail}. Please sign up first.`,
       });
+    }
+
+    let isNewUser = false;
+
+    if (authMode === "signup" && !isSignedUp) {
+      const validRole = role === "trainer" ? "trainer" : "learner";
+      isNewUser = true;
+
+      if (!user) {
+        user = await User.create({
+          name: name || "Statistical Officer",
+          email: normalizedEmail,
+          image: image || "",
+          picture: image || "",
+          emailVerified: true,
+          provider: "google",
+          role: validRole,
+          designation: "Statistical Officer",
+          department: "National Sample Survey Office (NSSO)",
+          jobRole: "Indian Statistical Service (ISS) Officer",
+          targetCadre: "Indian Statistical Service (ISS) Officer",
+          isProfileCompleted: false,
+          overallCompetencyScore: 0,
+          overallLevel: "Novice",
+          learningHours: 0,
+          quizzesCompleted: 0,
+          competencies: generateDefaultCompetencies(
+            "Indian Statistical Service (ISS) Officer",
+          ),
+        });
+      } else {
+        user.name = name || user.name || "Statistical Officer";
+        if (image) {
+          user.image = image;
+          user.picture = image;
+        }
+        user.emailVerified = true;
+        user.provider = "google";
+        user.role = validRole;
+        user.otpHash = null;
+        user.otpExpiresAt = null;
+        user.otpAttempts = 0;
+        await user.save();
+      }
     } else {
       user.emailVerified = true;
       if (image && !user.image) {
@@ -642,7 +687,12 @@ export const googleAuth = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Signed in with Google successfully!",
+      isNewUser,
+      message: isNewUser
+        ? "Google account registered! Please complete your official profile."
+        : authMode === "signup"
+          ? "An account with this email already exists. Signed in with Google!"
+          : "Signed in with Google successfully!",
       user: {
         _id: user._id,
         name: user.name,

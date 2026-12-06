@@ -98,6 +98,7 @@ export const DiagnosticProvider = ({ children }) => {
       path === "/" ||
       path === "" ||
       path === "/auth" ||
+      path === "/signup" ||
       path === "/terms" ||
       path === "/privacy" ||
       path === "/portal-comparison" ||
@@ -116,6 +117,7 @@ export const DiagnosticProvider = ({ children }) => {
       pathname === "/" ||
       pathname === "" ||
       pathname === "/auth" ||
+      pathname === "/signup" ||
       pathname === "/terms" ||
       pathname === "/privacy" ||
       pathname === "/settings" ||

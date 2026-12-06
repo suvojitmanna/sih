@@ -98,7 +98,7 @@ const PublicRoute = ({ children, loading }) => {
   return children;
 };
 
-const AuthRoute = ({ loading }) => {
+const AuthRoute = ({ loading, initialIsLogin = true }) => {
   const userData = useSelector((state) => state.user.userData);
   const { isIntakePending, isDiagnosticReady } = useDiagnostic();
 
@@ -123,7 +123,7 @@ const AuthRoute = ({ loading }) => {
     return <Navigate to="/dashboard" replace />;
   }
 
-  return <Auth />;
+  return <Auth initialIsLogin={initialIsLogin} />;
 };
 
 const App = () => {
@@ -308,7 +308,8 @@ const App = () => {
           }
         />
 
-        <Route path="/auth" element={<AuthRoute loading={loading} />} />
+        <Route path="/auth" element={<AuthRoute loading={loading} initialIsLogin={true} />} />
+        <Route path="/signup" element={<AuthRoute loading={loading} initialIsLogin={false} />} />
 
         <Route
           path="/interview"
