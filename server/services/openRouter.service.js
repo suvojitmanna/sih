@@ -1,11 +1,5 @@
 import { chatWithOllama } from "./ollamaService.js";
 
-/**
- * Routes all chat/interview/diagnostic LLM requests to the local Ollama model.
- * @param {Array<{role: string, content: string}>} messages
- * @param {object} [options]
- * @returns {Promise<string>}
- */
 export const askAi = async (messages, options = {}) => {
   try {
     if (!messages || !Array.isArray(messages) || messages.length === 0) {

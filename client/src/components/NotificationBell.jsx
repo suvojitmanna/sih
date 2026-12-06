@@ -89,7 +89,6 @@ const NotificationBell = () => {
     if (!userData) return;
     try {
       if (isAdminOrTrainer) {
-        // Fetch Admin notifications: Material Requests, Officer Conversations, Broadcasts
         const [materialsRes, convsRes, broadcastsRes] = await Promise.allSettled([
           axios.get(`${ServerUrl}/api/admin/material-requests`, {
             withCredentials: true,
@@ -170,7 +169,6 @@ const NotificationBell = () => {
     };
   }, [fetchNotificationsData]);
 
-  // Derived counts
   const pendingRequestsForAdmin = useMemo(() => {
     if (!isAdminOrTrainer) return [];
     return materialRequests.filter((r) => r.status === "pending" || !r.status);
@@ -195,34 +193,27 @@ const NotificationBell = () => {
     let count = 0;
 
     if (isAdminOrTrainer) {
-      // Pending material requests that haven't been marked read
       pendingRequestsForAdmin.forEach((r) => {
         if (!readNotifications.includes(`mat_${r._id}`)) count += 1;
       });
-      // Unread support conversations
       unreadConversationsForAdmin.forEach((c) => {
         if (!readNotifications.includes(`conv_${c.officerId}`)) count += 1;
       });
-      // Broadcasts
       broadcasts.forEach((b) => {
         if (!readNotifications.includes(`bc_${b._id}`)) count += 1;
       });
     } else {
-      // Diagnostic directives
       if (!isQuizCompleted) count += 1;
       if (!isInterviewCompleted) count += 1;
 
-      // Fulfilled material requests
       fulfilledRequestsForOfficer.forEach((r) => {
         if (!readNotifications.includes(`mat_fulfilled_${r._id}`)) count += 1;
       });
 
-      // Officer unread messages from admin
       unreadOfficerMessages.forEach((m) => {
         if (!readNotifications.includes(`msg_${m._id}`)) count += 1;
       });
 
-      // Broadcasts
       broadcasts.forEach((b) => {
         if (!readNotifications.includes(`bc_${b._id}`)) count += 1;
       });
@@ -315,13 +306,12 @@ const NotificationBell = () => {
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative p-2 sm:px-2.5 sm:py-2 rounded-2xl border transition-all cursor-pointer flex items-center justify-center ${
-          isOpen
+        className={`relative p-2 sm:px-2.5 sm:py-2 rounded-2xl border transition-all cursor-pointer flex items-center justify-center ${isOpen
             ? "bg-blue-600 text-white border-blue-600 shadow-md shadow-blue-500/20"
             : unreadCount > 0
-            ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-300/60 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 shadow-xs"
-            : "bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 shadow-xs"
-        }`}
+              ? "bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-300/60 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 shadow-xs"
+              : "bg-slate-100/90 dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 shadow-xs"
+          }`}
         title={
           isAdminOrTrainer
             ? "Academy Notifications & Study Material Requisitions"
@@ -361,7 +351,6 @@ const NotificationBell = () => {
           >
             <div className="h-1 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
 
-            {/* Header */}
             <div className="p-4 sm:p-5 bg-gradient-to-br from-slate-50 to-blue-50/50 dark:from-slate-800/90 dark:to-blue-950/40 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
@@ -408,10 +397,8 @@ const NotificationBell = () => {
               </div>
             </div>
 
-            {/* Notification Items List */}
             <div className="max-h-[400px] overflow-y-auto p-4 space-y-3.5 divide-y divide-slate-100 dark:divide-slate-800/80">
-              
-              {/* ADMIN: Study Material Requests from Users */}
+
               {isAdminOrTrainer && (
                 <div className="pt-2 first:pt-0 space-y-2.5">
                   <div className="flex items-center justify-between">
@@ -424,318 +411,311 @@ const NotificationBell = () => {
                     </span>
                   </div>
 
-                    {pendingRequestsForAdmin.length === 0 ? (
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                          No pending study material requests from cadre officers.
-                        </p>
-                      </div>
-                    ) : (
-                      pendingRequestsForAdmin.map((req) => (
-                        <div
-                          key={req._id}
-                          className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/5 via-blue-500/5 to-slate-500/5 border border-amber-300/60 dark:border-amber-700/60 hover:border-amber-500 transition-all space-y-2 relative"
-                        >
-                          <div className="flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5">
-                              <span
-                                className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
-                                  req.urgency === "Urgent"
-                                    ? "bg-rose-600 text-white"
-                                    : req.urgency === "High"
+                  {pendingRequestsForAdmin.length === 0 ? (
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        No pending study material requests from cadre officers.
+                      </p>
+                    </div>
+                  ) : (
+                    pendingRequestsForAdmin.map((req) => (
+                      <div
+                        key={req._id}
+                        className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-500/5 via-blue-500/5 to-slate-500/5 border border-amber-300/60 dark:border-amber-700/60 hover:border-amber-500 transition-all space-y-2 relative"
+                      >
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${req.urgency === "Urgent"
+                                  ? "bg-rose-600 text-white"
+                                  : req.urgency === "High"
                                     ? "bg-amber-500 text-white"
                                     : "bg-blue-600 text-white"
                                 }`}
-                              >
-                                {req.urgency || "Normal"} Priority
-                              </span>
-                              <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                                {req.domain || "Statistical Competency"}
-                              </span>
-                            </div>
-                            <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
-                              <FaClock size={10} />
-                              {formatTimeAgo(req.createdAt)}
-                            </span>
-                          </div>
-
-                          <div>
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-tight">
-                              {req.topic}
-                            </h4>
-                            <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium mt-1 line-clamp-2">
-                              {req.description}
-                            </p>
-                          </div>
-
-                          <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
-                            <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-                              <FaUserTie size={11} className="text-blue-500" />
-                              <span className="font-bold text-slate-800 dark:text-slate-200">
-                                {req.requesterName}
-                              </span>
-                              <span>• {req.requesterCadre || "Officer"}</span>
-                            </div>
-
-                            <button
-                              onClick={() => handleOpenMaterialTab(req._id)}
-                              className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
                             >
-                              <span>Fulfill & Dispatch</span>
-                              <BsArrowRight size={10} />
-                            </button>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-
-              {/* ADMIN: Officer Live Helpdesk Inquiries */}
-              {isAdminOrTrainer && (
-                  <div className="pt-3 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
-                        <FaComments size={12} />
-                        <span>Officer Support Inquiries</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400">
-                        {adminConversations.length} total
-                      </span>
-                    </div>
-
-                    {adminConversations.length === 0 ? (
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                          No active officer helpdesk messages.
-                        </p>
-                      </div>
-                    ) : (
-                      adminConversations.slice(0, 4).map((c) => (
-                        <div
-                          key={c.officerId}
-                          className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 border border-slate-200/70 dark:border-slate-800 transition-colors space-y-1.5"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              {c.unreadCount > 0 && (
-                                <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-                              )}
-                              <span className="text-[11px] font-black text-slate-900 dark:text-white">
-                                {c.officerName}
-                              </span>
-                              <span className="text-[10px] text-slate-400">
-                                ({c.officerCadre || "Officer"})
-                              </span>
-                            </div>
-                            <span className="text-[10px] font-medium text-slate-400 shrink-0">
-                              {formatTimeAgo(c.lastMessageAt)}
+                              {req.urgency || "Normal"} Priority
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md text-[9px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                              {req.domain || "Statistical Competency"}
                             </span>
                           </div>
+                          <span className="text-[10px] font-medium text-slate-400 flex items-center gap-1">
+                            <FaClock size={10} />
+                            {formatTimeAgo(req.createdAt)}
+                          </span>
+                        </div>
 
-                          <p className="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">
-                            {c.lastMessage}
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-tight">
+                            {req.topic}
+                          </h4>
+                          <p className="text-[11px] text-slate-600 dark:text-slate-300 font-medium mt-1 line-clamp-2">
+                            {req.description}
                           </p>
-
-                          <div className="pt-1 flex items-center justify-end">
-                            <button
-                              onClick={() => handleOpenHelpdeskTab(c.officerId)}
-                              className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
-                            >
-                              <span>Reply in Helpdesk</span>
-                              <BsArrowRight size={10} />
-                            </button>
-                          </div>
                         </div>
-                      ))
-                    )}
-                  </div>
-                )}
 
-              {/* OFFICER: Fulfilled & Pending Study Material Requests */}
-              {!isAdminOrTrainer && (
-                  <div className="pt-2 first:pt-0 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                        <FaBookOpen size={12} />
-                        <span>My Study Material Requests</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400">
-                        {materialRequests.length} total
-                      </span>
-                    </div>
-
-                    {materialRequests.length === 0 ? (
-                      <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                          No requisitions submitted yet. Request specialized study modules in the Materials Hub.
-                        </p>
-                      </div>
-                    ) : (
-                      materialRequests.slice(0, 4).map((req) => (
-                        <div
-                          key={req._id}
-                          className={`p-3.5 rounded-2xl border transition-all space-y-2 ${
-                            req.status === "fulfilled"
-                              ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-800/80"
-                              : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              {req.status === "fulfilled" ? (
-                                <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-                                  <FaCheckCircle size={9} />
-                                  <span>Fulfilled & Dispatched</span>
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-md text-[9.5px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-                                  Under Secretariat Review
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-[10px] text-slate-400">
-                              {formatTimeAgo(req.createdAt)}
+                        <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
+                          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                            <FaUserTie size={11} className="text-blue-500" />
+                            <span className="font-bold text-slate-800 dark:text-slate-200">
+                              {req.requesterName}
                             </span>
+                            <span>• {req.requesterCadre || "Officer"}</span>
                           </div>
 
-                          <div>
-                            <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
-                              {req.dispatchedMaterialTitle || req.topic}
-                            </h4>
-                            {req.adminResponseNote && (
-                              <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 italic">
-                                "{req.adminResponseNote}"
-                              </p>
-                            )}
-                          </div>
-
-                          {req.status === "fulfilled" && (
-                            <div className="pt-1 flex items-center justify-end">
-                              <button
-                                onClick={() => handleOpenOfficerMaterials(req._id)}
-                                className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
-                              >
-                                <span>Access Study Material</span>
-                                <BsArrowRight size={10} />
-                              </button>
-                            </div>
-                          )}
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-
-              {/* OFFICER: Mandatory Intake Directives */}
-              {!isAdminOrTrainer && isIntakePending && (
-                  <div className="pt-2 first:pt-0">
-                    <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-rose-500/10 border-2 border-amber-400/50 dark:border-amber-500/40 shadow-xs space-y-3 relative overflow-hidden">
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
-                            Mandatory Cadre Directive
-                          </span>
-                          <span className="px-2 py-0.5 rounded-md text-[9.5px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300/40">
-                            Priority 1 Intake
-                          </span>
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-                          Official NSSTA Secretariat
-                        </span>
-                      </div>
-
-                      <div>
-                        <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">
-                          Cadre Diagnostic Baseline Intake
-                        </h4>
-                        <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400">
-                          <FaShieldAlt size={11} />
-                          <span>Target Role: {targetRole}</span>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                        {!isQuizCompleted && (
                           <button
-                            onClick={() => {
-                              setIsOpen(false);
-                              if (diagnosticStatus?.diagnosticQuiz?._id) {
-                                navigate(`/quiz/${diagnosticStatus.diagnosticQuiz._id}`);
-                              } else {
-                                navigate("/quizzes");
-                              }
-                            }}
-                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all cursor-pointer group"
+                            onClick={() => handleOpenMaterialTab(req._id)}
+                            className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
                           >
-                            <FaTasks size={12} />
-                            <span>Diagnostic Quiz</span>
-                            <BsArrowRight
-                              size={11}
-                              className="group-hover:translate-x-0.5 transition-transform"
-                            />
+                            <span>Fulfill & Dispatch</span>
+                            <BsArrowRight size={10} />
                           </button>
-                        )}
-
-                        {!isInterviewCompleted && (
-                          <button
-                            onClick={() => {
-                              setIsOpen(false);
-                              navigate("/interview?type=intake");
-                            }}
-                            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 text-white rounded-xl text-xs font-black shadow-md transition-all cursor-pointer group"
-                          >
-                            <FaMicrophone size={12} />
-                            <span>Oral Viva Voce</span>
-                            <BsArrowRight
-                              size={11}
-                              className="group-hover:translate-x-0.5 transition-transform"
-                            />
-                          </button>
-                        )}
+                        </div>
                       </div>
-                    </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {isAdminOrTrainer && (
+                <div className="pt-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10.5px] font-black uppercase tracking-wider text-blue-600 dark:text-blue-400 flex items-center gap-1.5">
+                      <FaComments size={12} />
+                      <span>Officer Support Inquiries</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">
+                      {adminConversations.length} total
+                    </span>
                   </div>
-                )}
 
-              {/* Broadcast Announcements */}
-              {broadcasts.length > 0 && (
-                  <div className="pt-3 space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
-                        <FaBullhorn size={11} className="text-blue-600" />
-                        <span>Admin Broadcast Messages</span>
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400">
-                        {broadcasts.length} total
-                      </span>
+                  {adminConversations.length === 0 ? (
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        No active officer helpdesk messages.
+                      </p>
                     </div>
-
-                    {broadcasts.map((b) => (
+                  ) : (
+                    adminConversations.slice(0, 4).map((c) => (
                       <div
-                        key={b._id}
+                        key={c.officerId}
                         className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 border border-slate-200/70 dark:border-slate-800 transition-colors space-y-1.5"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-blue-600" />
-                            <span className="text-[11px] font-black text-blue-700 dark:text-blue-400 truncate max-w-[220px]">
-                              {b.senderCadre || "NSSTA Secretariat"}
+                            {c.unreadCount > 0 && (
+                              <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
+                            )}
+                            <span className="text-[11px] font-black text-slate-900 dark:text-white">
+                              {c.officerName}
+                            </span>
+                            <span className="text-[10px] text-slate-400">
+                              ({c.officerCadre || "Officer"})
                             </span>
                           </div>
                           <span className="text-[10px] font-medium text-slate-400 shrink-0">
-                            {formatTimeAgo(b.createdAt)}
+                            {formatTimeAgo(c.lastMessageAt)}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed whitespace-pre-wrap">
-                          {b.message}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                )}
 
-              {/* Empty state when everything is caught up */}
+                        <p className="text-xs text-slate-700 dark:text-slate-300 font-medium truncate">
+                          {c.lastMessage}
+                        </p>
+
+                        <div className="pt-1 flex items-center justify-end">
+                          <button
+                            onClick={() => handleOpenHelpdeskTab(c.officerId)}
+                            className="text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 cursor-pointer"
+                          >
+                            <span>Reply in Helpdesk</span>
+                            <BsArrowRight size={10} />
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {!isAdminOrTrainer && (
+                <div className="pt-2 first:pt-0 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10.5px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+                      <FaBookOpen size={12} />
+                      <span>My Study Material Requests</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">
+                      {materialRequests.length} total
+                    </span>
+                  </div>
+
+                  {materialRequests.length === 0 ? (
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 text-center border border-slate-200/60 dark:border-slate-800">
+                      <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                        No requisitions submitted yet. Request specialized study modules in the Materials Hub.
+                      </p>
+                    </div>
+                  ) : (
+                    materialRequests.slice(0, 4).map((req) => (
+                      <div
+                        key={req._id}
+                        className={`p-3.5 rounded-2xl border transition-all space-y-2 ${req.status === "fulfilled"
+                            ? "bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-300/80 dark:border-emerald-800/80"
+                            : "bg-slate-50 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800"
+                          }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-1.5">
+                            {req.status === "fulfilled" ? (
+                              <span className="flex items-center gap-1 px-2 py-0.5 rounded-md text-[9.5px] font-black bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                                <FaCheckCircle size={9} />
+                                <span>Fulfilled & Dispatched</span>
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-md text-[9.5px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                                Under Secretariat Review
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[10px] text-slate-400">
+                            {formatTimeAgo(req.createdAt)}
+                          </span>
+                        </div>
+
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                            {req.dispatchedMaterialTitle || req.topic}
+                          </h4>
+                          {req.adminResponseNote && (
+                            <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1 italic">
+                              "{req.adminResponseNote}"
+                            </p>
+                          )}
+                        </div>
+
+                        {req.status === "fulfilled" && (
+                          <div className="pt-1 flex items-center justify-end">
+                            <button
+                              onClick={() => handleOpenOfficerMaterials(req._id)}
+                              className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs flex items-center gap-1.5 cursor-pointer active:scale-95"
+                            >
+                              <span>Access Study Material</span>
+                              <BsArrowRight size={10} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
+
+              {!isAdminOrTrainer && isIntakePending && (
+                <div className="pt-2 first:pt-0">
+                  <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/10 via-orange-500/5 to-rose-500/10 border-2 border-amber-400/50 dark:border-amber-500/40 shadow-xs space-y-3 relative overflow-hidden">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider bg-rose-600 text-white shadow-xs">
+                          Mandatory Cadre Directive
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md text-[9.5px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300/40">
+                          Priority 1 Intake
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                        Official NSSTA Secretariat
+                      </span>
+                    </div>
+
+                    <div>
+                      <h4 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white leading-snug">
+                        Cadre Diagnostic Baseline Intake
+                      </h4>
+                      <div className="mt-1 flex items-center gap-1.5 text-xs font-bold text-blue-700 dark:text-blue-400">
+                        <FaShieldAlt size={11} />
+                        <span>Target Role: {targetRole}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col sm:flex-row gap-2 pt-1">
+                      {!isQuizCompleted && (
+                        <button
+                          onClick={() => {
+                            setIsOpen(false);
+                            if (diagnosticStatus?.diagnosticQuiz?._id) {
+                              navigate(`/quiz/${diagnosticStatus.diagnosticQuiz._id}`);
+                            } else {
+                              navigate("/quizzes");
+                            }
+                          }}
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-xs font-black shadow-md transition-all cursor-pointer group"
+                        >
+                          <FaTasks size={12} />
+                          <span>Diagnostic Quiz</span>
+                          <BsArrowRight
+                            size={11}
+                            className="group-hover:translate-x-0.5 transition-transform"
+                          />
+                        </button>
+                      )}
+
+                      {!isInterviewCompleted && (
+                        <button
+                          onClick={() => {
+                            setIsOpen(false);
+                            navigate("/interview?type=intake");
+                          }}
+                          className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 text-white rounded-xl text-xs font-black shadow-md transition-all cursor-pointer group"
+                        >
+                          <FaMicrophone size={12} />
+                          <span>Oral Viva Voce</span>
+                          <BsArrowRight
+                            size={11}
+                            className="group-hover:translate-x-0.5 transition-transform"
+                          />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {broadcasts.length > 0 && (
+                <div className="pt-3 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10.5px] font-black uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+                      <FaBullhorn size={11} className="text-blue-600" />
+                      <span>Admin Broadcast Messages</span>
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400">
+                      {broadcasts.length} total
+                    </span>
+                  </div>
+
+                  {broadcasts.map((b) => (
+                    <div
+                      key={b._id}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50 hover:bg-blue-50/50 dark:hover:bg-blue-950/30 border border-slate-200/70 dark:border-slate-800 transition-colors space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          <span className="w-2 h-2 rounded-full bg-blue-600" />
+                          <span className="text-[11px] font-black text-blue-700 dark:text-blue-400 truncate max-w-[220px]">
+                            {b.senderCadre || "NSSTA Secretariat"}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                          {formatTimeAgo(b.createdAt)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-800 dark:text-slate-200 font-medium leading-relaxed whitespace-pre-wrap">
+                        {b.message}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              )}
+
               {unreadCount === 0 && (
                 <div className="p-6 text-center space-y-2.5">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto shadow-xs border border-emerald-200/70 dark:border-emerald-800/70">

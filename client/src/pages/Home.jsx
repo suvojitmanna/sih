@@ -469,7 +469,6 @@ const Home = () => {
             </div>
           </section>
 
-          {/* Executive Trainer Leadership & Faculty Work Done Showcase */}
           {isTrainer && (
             <ScrollReveal direction="up" delay={0.02}>
               <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white p-6 sm:p-9 shadow-2xl border border-blue-900/60 text-left space-y-7">
@@ -477,7 +476,6 @@ const Home = () => {
                 <div className="absolute -right-24 -bottom-24 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
                 <div className="absolute -left-20 -top-20 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
-                {/* Top: Trainer Identity & Credentials Header */}
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-6 border-b border-white/10">
                   <div className="flex items-start sm:items-center gap-4">
                     <div className="relative shrink-0">
@@ -547,7 +545,6 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* Work Done Metrics: 6 Operational Impact Cards */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">
@@ -608,7 +605,6 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* Faculty Work Portfolio & Recent Key Dispatches */}
                 <div className="p-4 sm:p-5 rounded-2xl bg-white/5 border border-white/10 space-y-3.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -672,7 +668,6 @@ const Home = () => {
                   </div>
                 </div>
 
-                {/* 5 Core Feature Cards for 1-Click Launch */}
                 <div className="space-y-3 pt-1">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-black uppercase tracking-wider text-slate-400 flex items-center gap-2">

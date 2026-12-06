@@ -43,13 +43,17 @@ export const sendOfficerMessage = async (req, res) => {
 
     if (recipientId) {
       const targetOfficer = await User.findById(recipientId);
-      if (!targetOfficer || !["admin", "trainer"].includes(targetOfficer.role)) {
+      if (
+        !targetOfficer ||
+        !["admin", "trainer"].includes(targetOfficer.role)
+      ) {
         return res
           .status(404)
           .json({ success: false, message: "Selected officer not found." });
       }
       resolvedRecipientId = targetOfficer._id;
-      resolvedRecipientName = targetOfficer.name || targetOfficer.email || "Officer";
+      resolvedRecipientName =
+        targetOfficer.name || targetOfficer.email || "Officer";
       resolvedTargetRole = targetOfficer.jobRole || resolvedTargetRole;
     }
 
@@ -147,11 +151,7 @@ export const getOfficerMessages = async (req, res) => {
     };
 
     const rawMessages = await SupportMessage.find({
-      $or: [
-        { senderId: userId },
-        { recipientId: userId },
-        roleBroadcastMatch,
-      ],
+      $or: [{ senderId: userId }, { recipientId: userId }, roleBroadcastMatch],
     })
       .sort({ createdAt: 1 })
       .lean();
@@ -220,7 +220,6 @@ export const getAdminConversationsList = async (req, res) => {
     const officerMap = {};
 
     for (const msg of messages) {
-      // If a learner targeted a specific officer, only that selected officer can see it
       if (
         msg.senderRole === "learner" &&
         msg.recipientId &&
@@ -228,7 +227,6 @@ export const getAdminConversationsList = async (req, res) => {
       ) {
         continue;
       }
-      // If unassigned to a specific officer, filter by targetRole when specified
       if (
         msg.senderRole === "learner" &&
         !msg.recipientId &&

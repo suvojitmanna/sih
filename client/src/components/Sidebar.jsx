@@ -118,7 +118,6 @@ const Sidebar = ({ onOpenAuth }) => {
     setMobileOpen(false);
   };
 
-  // 1. TRAINER NAVIGATION: Exact 7 Core Modules
   const trainerSections = [
     {
       title: "CORE MODULES (7)",
@@ -159,7 +158,6 @@ const Sidebar = ({ onOpenAuth }) => {
     },
   ];
 
-  // 2. LEARNER NAVIGATION: Original Full Academic Portal
   const learnerSections = [
     {
       title: t("nav.corePortal", "Core Portal"),
@@ -301,13 +299,12 @@ const Sidebar = ({ onOpenAuth }) => {
 
       <aside
         className={`fixed top-0 bottom-0 left-0 z-[120] h-[100dvh] bg-white/95 dark:bg-slate-950/95 backdrop-blur-2xl border-r border-slate-200/80 dark:border-slate-800/80 shadow-2xl flex flex-col transition-all duration-300 ease-in-out select-none ${mobileOpen
-            ? "translate-x-0 w-[280px] sm:w-72 max-w-[85vw]"
-            : "-translate-x-full md:translate-x-0"
+          ? "translate-x-0 w-[280px] sm:w-72 max-w-[85vw]"
+          : "-translate-x-full md:translate-x-0"
           } ${isCollapsed ? "md:w-[76px]" : "md:w-[270px]"}`}
       >
         <div className="h-1 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
 
-        {/* Sidebar Header */}
         {isCollapsed && !mobileOpen ? (
           <div className="p-3 flex items-center justify-center border-b border-slate-200/70 dark:border-slate-800/70 shrink-0 relative group/logo">
             <button
@@ -385,7 +382,6 @@ const Sidebar = ({ onOpenAuth }) => {
           </div>
         )}
 
-        {/* Navigation Sections */}
         <div className="flex-1 overflow-y-auto custom-scrollbar px-2.5 py-3 space-y-4">
           {navSections.map((section, idx) => (
             <div key={idx} className="space-y-1">
@@ -410,18 +406,18 @@ const Sidebar = ({ onOpenAuth }) => {
                       onMouseEnter={() => setHoveredLink(link.path)}
                       onMouseLeave={() => setHoveredLink(null)}
                       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-xs font-bold transition-all cursor-pointer group text-left ${isActive
-                          ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 font-black"
-                          : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white"
+                        ? "bg-blue-600 text-white shadow-md shadow-blue-500/25 font-black"
+                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100/80 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white"
                         } ${isCollapsed && !mobileOpen ? "justify-center px-2" : ""}`}
                     >
                       <div className="relative shrink-0">
                         <Icon
                           size={17}
                           className={`${isLocked
-                              ? "text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors"
-                              : isActive
-                                ? "text-white"
-                                : "text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
+                            ? "text-slate-400 dark:text-slate-500 group-hover:text-amber-500 transition-colors"
+                            : isActive
+                              ? "text-white"
+                              : "text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-200"
                             }`}
                         />
                         {isLocked ? (
@@ -437,8 +433,8 @@ const Sidebar = ({ onOpenAuth }) => {
                         <div className="flex items-center justify-between flex-1 min-w-0">
                           <span
                             className={`truncate ${isLocked
-                                ? "text-slate-400 dark:text-slate-500 group-hover:text-amber-600 dark:group-hover:text-amber-400"
-                                : ""
+                              ? "text-slate-400 dark:text-slate-500 group-hover:text-amber-600 dark:group-hover:text-amber-400"
+                              : ""
                               }`}
                           >
                             {link.label}
@@ -451,8 +447,8 @@ const Sidebar = ({ onOpenAuth }) => {
                           ) : link.badge ? (
                             <span
                               className={`text-[9px] font-black px-1.5 py-0.5 rounded-md uppercase tracking-wider ${isActive
-                                  ? "bg-white/20 text-white"
-                                  : "bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300"
+                                ? "bg-white/20 text-white"
+                                : "bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300"
                                 }`}
                             >
                               {link.badge}
@@ -483,17 +479,15 @@ const Sidebar = ({ onOpenAuth }) => {
           ))}
         </div>
 
-        {/* Footer Area */}
         <div className="p-3 border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/50 dark:bg-slate-900/50 space-y-2 shrink-0">
-          {/* Learner bottom shortcuts */}
           {!isTrainer && (!isCollapsed || mobileOpen) && (
             <div className="space-y-1.5">
               {userData && userData.role !== "admin" && (
                 <button
                   onClick={handleDownloadDossier}
                   className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${isIntakePending
-                      ? "bg-slate-100/70 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-200/50 dark:border-slate-700/50"
-                      : "bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+                    ? "bg-slate-100/70 dark:bg-slate-800/50 text-slate-400 dark:text-slate-500 hover:bg-amber-500/10 hover:text-amber-600 dark:hover:text-amber-400 border border-slate-200/50 dark:border-slate-700/50"
+                    : "bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
                     }`}
                   title={
                     isIntakePending
@@ -524,8 +518,8 @@ const Sidebar = ({ onOpenAuth }) => {
               <button
                 onClick={() => handleNavigate("/portal-comparison", true, "Portal Difference")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${location.pathname === "/portal-comparison"
-                    ? "bg-blue-600 text-white shadow-xs font-black"
-                    : "bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
+                  ? "bg-blue-600 text-white shadow-xs font-black"
+                  : "bg-white dark:bg-slate-800/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 shadow-2xs"
                   }`}
                 title="Compare Legacy Portals vs SankhyaIQ AI Platform"
               >
@@ -542,8 +536,8 @@ const Sidebar = ({ onOpenAuth }) => {
                 </div>
                 <span
                   className={`text-[9px] font-black px-1.5 py-0.5 rounded uppercase tracking-wider ${location.pathname === "/portal-comparison"
-                      ? "bg-white/20 text-white"
-                      : "bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/50"
+                    ? "bg-white/20 text-white"
+                    : "bg-blue-50 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 border border-blue-200/50"
                     }`}
                 >
                   VS
@@ -552,7 +546,6 @@ const Sidebar = ({ onOpenAuth }) => {
             </div>
           )}
 
-          {/* User Profile Card */}
           {userData ? (
             <div ref={userCardRef} className="relative">
               <button
@@ -603,7 +596,6 @@ const Sidebar = ({ onOpenAuth }) => {
                 )}
               </button>
 
-              {/* Learner Dropdown Menu */}
               {!isTrainer && (
                 <AnimatePresence>
                   {showUserDropdown && (
@@ -613,8 +605,8 @@ const Sidebar = ({ onOpenAuth }) => {
                       exit={{ opacity: 0, y: 6, scale: 0.95 }}
                       transition={{ duration: 0.15 }}
                       className={`z-[140] bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden ${isCollapsed && !mobileOpen
-                          ? "fixed left-[84px] bottom-4 w-72 shadow-2xl"
-                          : "absolute bottom-[calc(100%+8px)] left-0 right-0 w-full min-w-[250px] shadow-[0_10px_40px_rgba(0,0,0,0.25)]"
+                        ? "fixed left-[84px] bottom-4 w-72 shadow-2xl"
+                        : "absolute bottom-[calc(100%+8px)] left-0 right-0 w-full min-w-[250px] shadow-[0_10px_40px_rgba(0,0,0,0.25)]"
                         }`}
                     >
                       <div className="h-1 w-full bg-gradient-to-r from-[#FF9933] via-white to-[#138808]" />
@@ -675,8 +667,8 @@ const Sidebar = ({ onOpenAuth }) => {
                             handleDownloadDossier();
                           }}
                           className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between transition-colors cursor-pointer ${isIntakePending
-                              ? "hover:bg-amber-500/5 text-slate-500 dark:text-slate-400"
-                              : "hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
+                            ? "hover:bg-amber-500/5 text-slate-500 dark:text-slate-400"
+                            : "hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200"
                             }`}
                         >
                           <div className="flex items-center gap-2.5">

@@ -51,9 +51,6 @@ pre[class*="language-"] {
 	background: #1e1e1e;
 }
 
-/*********************************************************
-* Tokens
-*/
 .namespace {
 	opacity: .7;
 }
@@ -233,9 +230,6 @@ pre[class*="language-"] {
 	color: #4ec9b0;
 }
 
-/*********************************************************
-* Language Specific
-*/
 pre[class*="language-javascript"],
 code[class*="language-javascript"],
 pre[class*="language-jsx"],
@@ -265,9 +259,6 @@ code[class*="language-html"] {
 	color: #808080;
 }
 
-/*********************************************************
-* Line highlighting
-*/
 pre[class*="language-"] > code[class*="language-"] {
 	position: relative;
 	z-index: 1;

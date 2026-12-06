@@ -127,8 +127,8 @@ const LiveAdminChatWidget = () => {
       const existing = getSeenMessageIds();
       ids.forEach((id) => existing.add(id));
       localStorage.setItem(key, JSON.stringify(Array.from(existing)));
-    } catch {
-      // Ignore storage quota errors
+    } catch (e){
+      console.log(e);
     }
   };
 

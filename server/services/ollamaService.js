@@ -3,10 +3,6 @@ import axios from "axios";
 const OLLAMA_BASE_URL = process.env.OLLAMA_BASE_URL || "http://localhost:11434";
 const DEFAULT_MODEL = process.env.OLLAMA_MODEL || "mospi-agent";
 
-/**
- * Checks whether the local Ollama server is reachable and lists installed models.
- * @returns {Promise<{running: boolean, models: string[], activeModel: string, hasActiveModel: boolean, error?: string}>}
- */
 export const checkOllamaHealth = async () => {
   try {
     const response = await axios.get(`${OLLAMA_BASE_URL}/api/tags`, {
@@ -35,15 +31,6 @@ export const checkOllamaHealth = async () => {
   }
 };
 
-/**
- * Sends a chat request to the local Ollama server without requiring any external API key.
- * @param {Array<{role: string, content: string}>} messages
- * @param {object} [options]
- * @param {string} [options.model]
- * @param {"json"|undefined} [options.format]
- * @param {number} [options.temperature]
- * @returns {Promise<string>}
- */
 export const chatWithOllama = async (messages, options = {}) => {
   if (!Array.isArray(messages) || messages.length === 0) {
     throw new Error("Messages array must be non-empty.");
@@ -112,16 +99,6 @@ const defaultToolRegistry = {
   },
 };
 
-/**
- * Runs a multi-step local AI agent loop using Ollama tool calling.
- * @param {object} params
- * @param {string} [params.prompt]
- * @param {Array<{role: string, content: string}>} [params.messages]
- * @param {Record<string, {schema: object, execute: Function}>} [params.tools]
- * @param {string} [params.model]
- * @param {number} [params.maxSteps]
- * @returns {Promise<{reply: string, steps: Array<object>, model: string}>}
- */
 export const runOllamaAgent = async ({
   prompt,
   messages,

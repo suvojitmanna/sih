@@ -7,20 +7,11 @@ import {
 } from "../services/ollamaService.js";
 
 const agentRouter = express.Router();
-
-/**
- * GET /api/agent/health
- * Reports whether local Ollama is running and whether the custom model is built.
- */
 agentRouter.get("/health", async (req, res) => {
   const health = await checkOllamaHealth();
   res.status(health.running ? 200 : 503).json(health);
 });
 
-/**
- * POST /api/agent/chat
- * Runs the local Ollama AI agent (with optional tool calling).
- */
 agentRouter.post("/chat", isAuth, async (req, res) => {
   try {
     const { prompt, messages, model, useTools = true, format } = req.body;
