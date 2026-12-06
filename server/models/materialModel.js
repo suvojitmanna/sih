@@ -56,6 +56,20 @@ const materialSchema = new mongoose.Schema(
       ref: "User",
       required: true,
     },
+    uploaderRole: {
+      type: String,
+      enum: ["learner", "admin", "trainer"],
+      default: "learner",
+    },
+    targetOfficerId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    targetRole: {
+      type: String,
+      default: "All",
+    },
   },
   { timestamps: true },
 );

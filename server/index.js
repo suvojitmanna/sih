@@ -17,6 +17,7 @@ import tpacRouter from "./routes/tpac.route.js";
 import adminRouter from "./routes/admin.route.js";
 import assignmentRouter from "./routes/assignment.route.js";
 import supportRouter from "./routes/supportMessage.route.js";
+import agentRouter from "./routes/agent.route.js";
 
 dotenv.config();
 const app = express();
@@ -58,6 +59,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/support", supportRouter);
 
 app.use("/api/chat", chatRouter);
+app.use("/api/agent", agentRouter);
 app.use("/api/message", messageRouter);
 app.use("/api/community", communityRouter);
 app.use("/api/interview", interviewRoute);

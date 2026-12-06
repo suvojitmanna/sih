@@ -6,6 +6,7 @@ import { ServerUrl } from "../App";
 import axios from "axios";
 import toast from "react-hot-toast";
 import { useNavigate, useLocation, useSearchParams } from "react-router-dom";
+import { useSelector } from "react-redux";
 import {
   FaFilePdf,
   FaFileAlt,
@@ -110,6 +111,8 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { userData } = useSelector((state) => state.user);
+  const isOfficer = userData?.role === "admin" || userData?.role === "trainer";
 
   const getInitialActiveTab = () => {
     const tabParam = searchParams.get("tab");
@@ -167,12 +170,24 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
   const [mcqMode, setMcqMode] = useState("all");
   const [numQuestions, setNumQuestions] = useState("all");
   const [difficulty, setDifficulty] = useState("Medium");
+  const [officers, setOfficers] = useState([]);
+  const [targetOfficerId, setTargetOfficerId] = useState("");
+  const [targetRole, setTargetRole] = useState("All");
   const [genLoading, setGenLoading] = useState(false);
   const [generatedMcqs, setGeneratedMcqs] = useState([]);
   const [activeQuiz, setActiveQuiz] = useState(null);
   const [copied, setCopied] = useState(false);
 
   const prevFulfilledCountRef = useRef(null);
+
+  useEffect(() => {
+    axios
+      .get(`${ServerUrl}/api/support/officers`, { withCredentials: true })
+      .then((res) => {
+        if (res.data?.success) setOfficers(res.data.officers || []);
+      })
+      .catch(() => {});
+  }, []);
 
   const fetchMaterials = async (isBackground = false) => {
     try {
@@ -286,6 +301,12 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
     formData.append("autoGenerateMcqs", "true");
     formData.append("difficulty", difficulty);
     formData.append("numQuestions", mcqMode === "all" ? "all" : String(numQuestions));
+    if (!isOfficer && targetOfficerId) {
+      formData.append("targetOfficerId", targetOfficerId);
+    }
+    if (isOfficer) {
+      formData.append("targetRole", targetRole);
+    }
 
     try {
       const { data } = await axios.post(`${ServerUrl}/api/materials/upload`, formData, {
@@ -1062,6 +1083,45 @@ const MaterialsUpload = ({ initialTab = "material-request" }) => {
                       </select>
                     </div>
                   </div>
+
+                  {!isOfficer ? (
+                    <div>
+                      <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1 text-[11px]">
+                        Send To Officer (Only selected officer can view)
+                      </label>
+                      <select
+                        value={targetOfficerId}
+                        onChange={(e) => setTargetOfficerId(e.target.value)}
+                        className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-hidden text-xs font-semibold"
+                      >
+                        <option value="">All Secretariat Officers</option>
+                        {officers.map((off) => (
+                          <option key={off._id} value={off._id}>
+                            {off.name} ({off.jobRole || off.designation || off.role})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1 text-[11px]">
+                        Target Role / Cadre (Visible to matching learners & officers)
+                      </label>
+                      <select
+                        value={targetRole}
+                        onChange={(e) => setTargetRole(e.target.value)}
+                        className="w-full p-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-hidden text-xs font-semibold"
+                      >
+                        <option value="All">All Roles (Learners & Officers)</option>
+                        <option value="Indian Statistical Service (ISS) Officer">Indian Statistical Service (ISS) Officer</option>
+                        <option value="Senior Statistical Officer (SSO)">Senior Statistical Officer (SSO)</option>
+                        <option value="Junior Statistical Officer (JSO)">Junior Statistical Officer (JSO)</option>
+                        <option value="Field Operations / Investigator (FOD)">Field Operations / Investigator (FOD)</option>
+                        <option value="Data Scientist / Statistical Analyst">Data Scientist / Statistical Analyst</option>
+                        <option value="Director / Division Head (CSO / NSSO)">Director / Division Head (CSO / NSSO)</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
 
                 <button

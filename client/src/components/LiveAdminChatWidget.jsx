@@ -90,6 +90,8 @@ const LiveAdminChatWidget = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [officers, setOfficers] = useState([]);
+  const [selectedOfficerId, setSelectedOfficerId] = useState("");
   const [soundEnabled, setSoundEnabled] = useState(() => {
     try {
       const saved = localStorage.getItem("nssta_chat_sound");
@@ -106,6 +108,18 @@ const LiveAdminChatWidget = () => {
   const isDraggingRef = useRef(false);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+
+  useEffect(() => {
+    if (!userData) return;
+    axios
+      .get(`${ServerUrl}/api/support/officers`, { withCredentials: true })
+      .then((res) => {
+        if (res.data?.success) {
+          setOfficers(res.data.officers || []);
+        }
+      })
+      .catch(() => {});
+  }, [userData]);
 
   useEffect(() => {
     const handleOpenHelpdesk = () => {
@@ -337,6 +351,9 @@ const LiveAdminChatWidget = () => {
         "message",
         messageText || "Attached reference document for review.",
       );
+      if (selectedOfficerId) {
+        formData.append("recipientId", selectedOfficerId);
+      }
       if (fileToSend) {
         formData.append("file", fileToSend);
       }
@@ -701,6 +718,26 @@ const LiveAdminChatWidget = () => {
                       >
                         ✕
                       </button>
+                    </div>
+                  )}
+
+                  {officers.length > 0 && (
+                    <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 text-[11px] shrink-0">
+                      <span className="font-bold text-slate-500 dark:text-slate-400 shrink-0">
+                        To Officer:
+                      </span>
+                      <select
+                        value={selectedOfficerId}
+                        onChange={(e) => setSelectedOfficerId(e.target.value)}
+                        className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 dark:text-slate-200 outline-hidden"
+                      >
+                        <option value="">All Secretariat Officers</option>
+                        {officers.map((off) => (
+                          <option key={off._id} value={off._id}>
+                            {off.name} ({off.jobRole || off.designation || off.role})
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   )}
 

@@ -1,9 +1,26 @@
 import SupportMessage from "../models/supportMessageModel.js";
 import User from "../models/userModel.js";
 
+export const getAvailableOfficers = async (req, res) => {
+  try {
+    const officers = await User.find(
+      { role: { $in: ["admin", "trainer"] } },
+      "_id name role jobRole designation department",
+    ).sort({ name: 1 });
+
+    return res.status(200).json({
+      success: true,
+      officers,
+    });
+  } catch (error) {
+    console.error("[GET AVAILABLE OFFICERS ERROR]", error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 export const sendOfficerMessage = async (req, res) => {
   try {
-    const { message } = req.body;
+    const { message, recipientId, targetRole } = req.body;
     if (!message || !message.trim()) {
       return res
         .status(400)
@@ -20,13 +37,30 @@ export const sendOfficerMessage = async (req, res) => {
       attachmentName = req.file.originalname;
     }
 
+    let resolvedRecipientId = null;
+    let resolvedRecipientName = "NSSTA Secretariat & Faculty";
+    let resolvedTargetRole = targetRole || "All";
+
+    if (recipientId) {
+      const targetOfficer = await User.findById(recipientId);
+      if (!targetOfficer || !["admin", "trainer"].includes(targetOfficer.role)) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Selected officer not found." });
+      }
+      resolvedRecipientId = targetOfficer._id;
+      resolvedRecipientName = targetOfficer.name || targetOfficer.email || "Officer";
+      resolvedTargetRole = targetOfficer.jobRole || resolvedTargetRole;
+    }
+
     const newMessage = await SupportMessage.create({
       senderId: user._id,
       senderName: user.name || user.email || "Statistical Officer",
-      senderRole: "learner",
+      senderRole: user.role || "learner",
       senderCadre: user.jobRole || user.designation || "Statistical Officer",
-      recipientId: null,
-      recipientName: "NSSTA Secretariat & Faculty",
+      recipientId: resolvedRecipientId,
+      recipientName: resolvedRecipientName,
+      targetRole: resolvedTargetRole,
       message: message.trim(),
       attachmentData,
       attachmentName,
@@ -36,7 +70,7 @@ export const sendOfficerMessage = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Message delivered to NSSTA Faculty.",
+      message: `Message delivered to ${resolvedRecipientName}.`,
       chatMessage: newMessage,
     });
   } catch (error) {
@@ -100,17 +134,28 @@ export const sendAdminReply = async (req, res) => {
 export const getOfficerMessages = async (req, res) => {
   try {
     const userId = req.user._id;
+    const userJobRole = req.user.jobRole || "";
 
     await SupportMessage.updateMany(
       { recipientId: userId, isRead: false },
       { $set: { isRead: true } },
     );
 
+    const roleBroadcastMatch = {
+      isBroadcast: true,
+      $or: [
+        { targetRole: "All" },
+        { targetRole: { $exists: false } },
+        { targetRole: "" },
+        ...(userJobRole ? [{ targetRole: userJobRole }] : []),
+      ],
+    };
+
     const messages = await SupportMessage.find({
       $or: [
         { senderId: userId },
         { recipientId: userId },
-        { isBroadcast: true },
+        roleBroadcastMatch,
       ],
     }).sort({ createdAt: 1 });
 
@@ -126,6 +171,9 @@ export const getOfficerMessages = async (req, res) => {
 
 export const getAdminConversationsList = async (req, res) => {
   try {
+    const currentAdminId = req.user._id.toString();
+    const currentJobRole = req.user.jobRole || "";
+
     const messages = await SupportMessage.find({ isBroadcast: false })
       .sort({ createdAt: -1 })
       .limit(500);
@@ -133,6 +181,26 @@ export const getAdminConversationsList = async (req, res) => {
     const officerMap = {};
 
     for (const msg of messages) {
+      // If a learner targeted a specific officer, only that selected officer can see it
+      if (
+        msg.senderRole === "learner" &&
+        msg.recipientId &&
+        msg.recipientId.toString() !== currentAdminId
+      ) {
+        continue;
+      }
+      // If unassigned to a specific officer, filter by targetRole when specified
+      if (
+        msg.senderRole === "learner" &&
+        !msg.recipientId &&
+        msg.targetRole &&
+        msg.targetRole !== "All" &&
+        currentJobRole &&
+        msg.targetRole !== currentJobRole
+      ) {
+        continue;
+      }
+
       let officerId = null;
       if (msg.senderRole === "learner") {
         officerId = msg.senderId?.toString();
@@ -229,20 +297,30 @@ export const getConversationForOfficer = async (req, res) => {
 
 export const broadcastAnnouncement = async (req, res) => {
   try {
-    const { message, title = "Official NSSTA Announcement" } = req.body;
+    const {
+      message,
+      title = "Official NSSTA Announcement",
+      targetRole = "All",
+    } = req.body;
     if (!message || !message.trim()) {
       return res
         .status(400)
         .json({ success: false, message: "Announcement content required." });
     }
 
+    const resolvedTargetRole = targetRole?.trim() || "All";
+
     const announcement = await SupportMessage.create({
       senderId: req.user._id,
       senderName: `NSSTA Secretariat - ${title}`,
-      senderRole: "admin",
-      senderCadre: "Official Broadcast",
+      senderRole: req.user.role || "admin",
+      senderCadre: req.user.jobRole || "Official Broadcast",
       recipientId: null,
-      recipientName: "All Cadre Officers",
+      recipientName:
+        resolvedTargetRole === "All"
+          ? "All Cadre Officers & Learners"
+          : resolvedTargetRole,
+      targetRole: resolvedTargetRole,
       message: message.trim(),
       isBroadcast: true,
       isRead: false,
@@ -250,7 +328,10 @@ export const broadcastAnnouncement = async (req, res) => {
 
     return res.status(201).json({
       success: true,
-      message: "Announcement broadcasted to all cadre officers in real-time.",
+      message:
+        resolvedTargetRole === "All"
+          ? "Announcement broadcasted to all officers and learners."
+          : `Announcement broadcasted to ${resolvedTargetRole} role.`,
       announcement,
     });
   } catch (error) {
@@ -260,7 +341,17 @@ export const broadcastAnnouncement = async (req, res) => {
 
 export const getBroadcastAnnouncements = async (req, res) => {
   try {
-    const broadcasts = await SupportMessage.find({ isBroadcast: true })
+    const userJobRole = req.user?.jobRole || "";
+    const broadcasts = await SupportMessage.find({
+      isBroadcast: true,
+      $or: [
+        { targetRole: "All" },
+        { targetRole: { $exists: false } },
+        { targetRole: "" },
+        { senderId: req.user?._id },
+        ...(userJobRole ? [{ targetRole: userJobRole }] : []),
+      ],
+    })
       .sort({ createdAt: -1 })
       .limit(50);
 

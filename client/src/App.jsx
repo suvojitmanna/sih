@@ -41,7 +41,7 @@ const ProtectedRoute = ({ children, loading, requireAdmin = false }) => {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-900 text-white font-bold text-sm">
+      <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           <span>Authenticating Session...</span>
@@ -80,7 +80,7 @@ const PublicRoute = ({ children, loading }) => {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-900 text-white font-bold text-sm">
+      <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           <span>Authenticating Session...</span>
@@ -102,7 +102,7 @@ const AuthRoute = ({ loading }) => {
 
   if (loading) {
     return (
-      <div className="h-screen flex items-center justify-center bg-slate-900 text-white font-bold text-sm">
+      <div className="h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white font-bold text-sm">
         <div className="flex flex-col items-center gap-3">
           <div className="w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
           <span>Authenticating Session...</span>

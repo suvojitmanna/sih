@@ -45,7 +45,7 @@ export const analyzeResume = async (req, res) => {
             }
         ]
 
-        const aiResponse = await askAi(messages)
+        const aiResponse = await askAi(messages, { format: "json" })
 
         const cleaned = aiResponse
             .replace(/```json/g, "")
@@ -114,31 +114,15 @@ export const generateQuestion = async (req, res) => {
         const messages = [
             {
                 role: "system",
-                content: `
-                You are a real human interviewer conducting a professional interview.
+                content: `You are a real human interviewer conducting a professional interview.
+Speak in simple, natural English as if you are directly talking to the candidate.
+Generate exactly 5 practical interview questions based on the candidate's role, experience, interviewMode, projects, skills, and resume details.
 
-                Speak in simple, natural English as if you are directly talking to the candidate.
-
-                Generate exactly 5 interview questions.
-
-            Strict Rules:
-                - Each question must contain between 15 and 25 words.
-                - Each question must be a single complete sentence.
-                - Do NOT number them.
-                - Do NOT add explanations.
-                - Do NOT add extra text before or after.
-                - One question per line only.
-                - Keep language simple and conversational.
-                - Questions must feel practical and realistic.
-
-                Difficulty progression:
-                Question 1 → easy  
-                Question 2 → easy  
-                Question 3 → medium  
-                Question 4 → medium  
-                Question 5 → hard  
-
-            Make questions based on the candidate's role, experience,interviewMode, projects, skills, and resume details.`
+Strict Rules:
+- Each question must contain between 15 and 25 words and be a single complete sentence.
+- Difficulty progression: Question 1-2 easy, Question 3-4 medium, Question 5 hard.
+- Return ONLY valid JSON in this exact format:
+{"questions": ["question 1", "question 2", "question 3", "question 4", "question 5"]}`
             },
             {
                 role: "user",
@@ -146,7 +130,7 @@ export const generateQuestion = async (req, res) => {
             }
         ];
 
-        const aiResponse = await askAi(messages)
+        const aiResponse = await askAi(messages, { format: "json" })
 
         if (!aiResponse || !aiResponse.trim()) {
             return res.status(500).json({
@@ -154,10 +138,28 @@ export const generateQuestion = async (req, res) => {
             })
         }
 
-        const questionsArray = aiResponse.split("\n")
-            .map(q => q.trim())
-            .filter(q => q.length > 0)
-            .slice(0, 5)
+        let questionsArray = [];
+        try {
+            const parsed = JSON.parse(
+                aiResponse.replace(/```json/g, "").replace(/```/g, "").trim()
+            );
+            if (Array.isArray(parsed?.questions)) {
+                questionsArray = parsed.questions
+                    .map(q => String(q).trim())
+                    .filter(q => q.length > 0)
+                    .slice(0, 5);
+            } else if (Array.isArray(parsed)) {
+                questionsArray = parsed
+                    .map(q => String(q).trim())
+                    .filter(q => q.length > 0)
+                    .slice(0, 5);
+            }
+        } catch {
+            questionsArray = aiResponse.split("\n")
+                .map(q => q.replace(/^\d+[\).\s-]+/, "").trim())
+                .filter(q => q.length > 0)
+                .slice(0, 5);
+        }
 
         if (questionsArray.length === 0) {
             return res.status(500).json({
@@ -270,7 +272,7 @@ export const submitAnswer = async (req, res) => {
             }
         ];
 
-        const aiResponse = await askAi(messages)
+        const aiResponse = await askAi(messages, { format: "json" })
 
         const cleaned = aiResponse
             .replace(/```json/g, "")

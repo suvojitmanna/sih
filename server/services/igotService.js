@@ -1,12 +1,6 @@
-import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
 
 dotenv.config();
-
-const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-const aiClient = geminiApiKey
-  ? new GoogleGenAI({ apiKey: geminiApiKey })
-  : null;
 
 export const IGOT_COURSE_CATALOG = [
   {

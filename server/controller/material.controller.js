@@ -22,7 +22,14 @@ export const uploadMaterial = async (req, res) => {
       autoGenerateMcqs = "false",
       difficulty = "Medium",
       numQuestions = "all",
+      targetOfficerId = "",
+      targetRole = "All",
     } = req.body;
+
+    const uploaderRole = req.user?.role || "learner";
+    const isOfficerUploader = uploaderRole === "admin" || uploaderRole === "trainer";
+    const resolvedTargetOfficerId = !isOfficerUploader && targetOfficerId ? targetOfficerId : null;
+    const resolvedTargetRole = targetRole?.trim() || "All";
 
     const fileExt = req.file.originalname.split(".").pop().toLowerCase();
     const mimeType = req.file.mimetype || "application/octet-stream";
@@ -47,6 +54,9 @@ export const uploadMaterial = async (req, res) => {
         `Official Reference Material: ${title || req.file.originalname}. Domain: ${domain}, Topic: ${topic}.`,
       summary: `Learning material covering ${topic} (${domain}) extracted from ${req.file.originalname}.`,
       uploadedBy: req.userId || req.user?._id,
+      uploaderRole,
+      targetOfficerId: resolvedTargetOfficerId,
+      targetRole: resolvedTargetRole,
     });
 
     let generatedMcqs = [];
@@ -102,17 +112,38 @@ export const uploadMaterial = async (req, res) => {
     }
 
     try {
-      await SupportMessage.create({
-        senderId: req.userId || req.user?._id || material.uploadedBy,
-        senderName: "NSSTA Secretariat - Study Materials Repository",
-        senderRole: "admin",
-        senderCadre: "Official Broadcast",
-        recipientId: null,
-        recipientName: "All Cadre Officers",
-        message: `📚 New Training Material Uploaded: "${material.title}" (${domain} • ${topic}). Access and practice with AI-generated diagnostics in Study Materials Hub.`,
-        isBroadcast: true,
-        isRead: false,
-      });
+      if (isOfficerUploader) {
+        await SupportMessage.create({
+          senderId: req.userId || req.user?._id || material.uploadedBy,
+          senderName: req.user?.name || "NSSTA Secretariat - Study Materials Repository",
+          senderRole: uploaderRole,
+          senderCadre: req.user?.jobRole || "Official Broadcast",
+          recipientId: null,
+          recipientName:
+            resolvedTargetRole === "All"
+              ? "All Cadre Officers & Learners"
+              : resolvedTargetRole,
+          targetRole: resolvedTargetRole,
+          message: `📚 New Training Material Uploaded: "${material.title}" (${domain} • ${topic}). Target Role: ${resolvedTargetRole}.`,
+          isBroadcast: true,
+          isRead: false,
+        });
+      } else {
+        await SupportMessage.create({
+          senderId: req.userId || req.user?._id || material.uploadedBy,
+          senderName: req.user?.name || "Learner",
+          senderRole: "learner",
+          senderCadre: req.user?.jobRole || "Statistical Officer",
+          recipientId: resolvedTargetOfficerId,
+          recipientName: resolvedTargetOfficerId
+            ? "Selected Officer"
+            : "NSSTA Secretariat & Faculty",
+          targetRole: resolvedTargetRole,
+          message: `📎 Learner submitted material: "${material.title}" (${domain} • ${topic}).`,
+          isBroadcast: false,
+          isRead: false,
+        });
+      }
     } catch (msgErr) {
       console.error("[UPLOAD MATERIAL NOTIFICATION ERROR]", msgErr);
     }
@@ -210,7 +241,55 @@ export const generateMcqsFromMaterial = async (req, res) => {
 
 export const getMaterials = async (req, res) => {
   try {
-    const materials = await Material.find().sort({ createdAt: -1 }).limit(40);
+    const userId = req.user?._id || req.userId;
+    const userRole = req.user?.role || "learner";
+    const userJobRole = req.user?.jobRole || "";
+    const isOfficer = userRole === "admin" || userRole === "trainer";
+
+    const roleMatch = [
+      { targetRole: "All" },
+      { targetRole: { $exists: false } },
+      { targetRole: "" },
+      ...(userJobRole ? [{ targetRole: userJobRole }] : []),
+    ];
+
+    const query = isOfficer
+      ? {
+          $or: [
+            { uploadedBy: userId },
+            { uploaderRole: "learner", targetOfficerId: userId },
+            {
+              uploaderRole: "learner",
+              targetOfficerId: null,
+              $or: roleMatch,
+            },
+            {
+              $or: [
+                { uploaderRole: { $in: ["admin", "trainer"] } },
+                { uploaderRole: { $exists: false } },
+              ],
+              $and: [{ $or: roleMatch }],
+            },
+          ],
+        }
+      : {
+          $or: [
+            { uploadedBy: userId },
+            {
+              $and: [
+                {
+                  $or: [
+                    { uploaderRole: { $in: ["admin", "trainer"] } },
+                    { uploaderRole: { $exists: false } },
+                  ],
+                },
+                { $or: roleMatch },
+              ],
+            },
+          ],
+        };
+
+    const materials = await Material.find(query).sort({ createdAt: -1 }).limit(40);
     return res.status(200).json({
       success: true,
       materials,
@@ -228,6 +307,40 @@ export const getMaterialById = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Material not found" });
     }
+
+    const userId = (req.user?._id || req.userId)?.toString();
+    const userRole = req.user?.role || "learner";
+    const userJobRole = req.user?.jobRole || "";
+    const isOfficer = userRole === "admin" || userRole === "trainer";
+    const isOwner = material.uploadedBy?.toString() === userId;
+
+    if (!isOwner) {
+      if (material.uploaderRole === "learner") {
+        const isTargetOfficer =
+          isOfficer &&
+          (material.targetOfficerId?.toString() === userId ||
+            (!material.targetOfficerId &&
+              (!material.targetRole ||
+                material.targetRole === "All" ||
+                material.targetRole === userJobRole)));
+        if (!isTargetOfficer) {
+          return res.status(403).json({
+            success: false,
+            message: "You do not have permission to view this material.",
+          });
+        }
+      } else if (
+        material.targetRole &&
+        material.targetRole !== "All" &&
+        material.targetRole !== userJobRole
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "This material is restricted to a different role.",
+        });
+      }
+    }
+
     return res.status(200).json({
       success: true,
       material,
@@ -239,7 +352,14 @@ export const getMaterialById = async (req, res) => {
 
 export const requestMaterial = async (req, res) => {
   try {
-    const { topic, domain, description, urgency = "Normal" } = req.body;
+    const {
+      topic,
+      domain,
+      description,
+      urgency = "Normal",
+      targetOfficerId = "",
+      targetRole = "All",
+    } = req.body;
     if (!topic || !description) {
       return res
         .status(400)
@@ -278,10 +398,13 @@ export const requestMaterial = async (req, res) => {
       await SupportMessage.create({
         senderId: user._id,
         senderName: user.name || "Statistical Officer",
-        senderRole: "learner",
+        senderRole: user.role || "learner",
         senderCadre: user.jobRole || "Cadre Officer",
-        recipientId: null,
-        recipientName: "NSSTA Secretariat & Faculty",
+        recipientId: targetOfficerId || null,
+        recipientName: targetOfficerId
+          ? "Selected Officer"
+          : "NSSTA Secretariat & Faculty",
+        targetRole: targetRole || "All",
         message: `📄 New Study Material Requisition: "${topic.trim()}" (${urgency} Priority) requested by ${user.name || "Statistical Officer"}. Requires dispatch in Study Material Hub.`,
         isBroadcast: false,
         isRead: false,

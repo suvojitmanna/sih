@@ -309,6 +309,7 @@ const AdminDashboard = () => {
   const [broadcastForm, setBroadcastForm] = useState({
     title: "",
     message: "",
+    targetRole: "All",
   });
   const [broadcastLoading, setBroadcastLoading] = useState(false);
   const chatContainerRef = useRef(null);
@@ -778,7 +779,7 @@ const AdminDashboard = () => {
       if (data.success) {
         toast.success("Announcement broadcasted to all officers! 📢");
         setShowBroadcastModal(false);
-        setBroadcastForm({ title: "", message: "" });
+        setBroadcastForm({ title: "", message: "", targetRole: "All" });
         fetchAdminData(true);
       }
     } catch (error) {
@@ -3515,6 +3516,30 @@ const AdminDashboard = () => {
                   placeholder="e.g. Schedule for 80th NSS Round Training & Competency Viva"
                   className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-hidden focus:ring-2 focus:ring-amber-500"
                 />
+              </div>
+
+              <div>
+                <label className="font-bold text-slate-700 dark:text-slate-300 block mb-1.5">
+                  Target Role / Cadre
+                </label>
+                <select
+                  value={broadcastForm.targetRole || "All"}
+                  onChange={(e) =>
+                    setBroadcastForm({
+                      ...broadcastForm,
+                      targetRole: e.target.value,
+                    })
+                  }
+                  className="w-full p-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-900 dark:text-white outline-hidden focus:ring-2 focus:ring-amber-500 font-semibold"
+                >
+                  <option value="All">All Roles (Learners & Officers)</option>
+                  <option value="Indian Statistical Service (ISS) Officer">Indian Statistical Service (ISS) Officer</option>
+                  <option value="Senior Statistical Officer (SSO)">Senior Statistical Officer (SSO)</option>
+                  <option value="Junior Statistical Officer (JSO)">Junior Statistical Officer (JSO)</option>
+                  <option value="Field Operations / Investigator (FOD)">Field Operations / Investigator (FOD)</option>
+                  <option value="Data Scientist / Statistical Analyst">Data Scientist / Statistical Analyst</option>
+                  <option value="Director / Division Head (CSO / NSSO)">Director / Division Head (CSO / NSSO)</option>
+                </select>
               </div>
 
               <div>

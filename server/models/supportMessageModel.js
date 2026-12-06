@@ -29,6 +29,10 @@ const supportMessageSchema = new mongoose.Schema(
       type: String,
       default: "NSSTA Secretariat & Faculty",
     },
+    targetRole: {
+      type: String,
+      default: "All",
+    },
     message: {
       type: String,
       required: true,

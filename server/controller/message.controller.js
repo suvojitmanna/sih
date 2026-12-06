@@ -1,5 +1,4 @@
 import imagekit from "../config/imageKit.js";
-import { ai } from "../config/gemini.js";
 import { askAi } from "../services/openRouter.service.js";
 import Chat from "../models/chatModel.js";
 import User from "../models/userModel.js";
@@ -62,19 +61,7 @@ Rules:
             replyText = `Hi ${displayName}, I am SankhyaCopilot. How can I help you today?`;
         } else if (isCreatorQuestion) {
             replyText = "I was created by **Team ZYPHOR**, led by Team Leader **Srijan Murmu** and Lead Developer **Suvojit Manna**.";
-        } else if (ai) {
-            try {
-                const response = await ai.models.generateContent({
-                    model: "gemini-3.6-flash",
-                    contents: `${systemPrompt}\n\nUser: ${prompt}`,
-                });
-                replyText = response?.text || "";
-            } catch (geminiError) {
-                console.warn("Gemini call error, attempting OpenRouter fallback:", geminiError.message);
-            }
-        }
-
-        if (!replyText) {
+        } else {
             try {
                 const messages = [
                     { role: "system", content: systemPrompt },
@@ -84,9 +71,9 @@ Rules:
                     })),
                 ];
                 replyText = await askAi(messages);
-            } catch (fallbackError) {
-                console.error("OpenRouter fallback error:", fallbackError.message);
-                throw new Error("AI generation failed. Please try again.");
+            } catch (ollamaError) {
+                console.error("Ollama AI error:", ollamaError.message);
+                throw new Error("Local Ollama AI generation failed. Ensure Ollama is running.");
             }
         }
 

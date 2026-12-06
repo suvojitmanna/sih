@@ -2,6 +2,7 @@ import express from "express";
 import isAuth from "../middleware/isAuth.js";
 import { upload } from "../middleware/multer.js";
 import {
+  getAvailableOfficers,
   sendOfficerMessage,
   sendAdminReply,
   getOfficerMessages,
@@ -21,6 +22,7 @@ const isAdmin = (req, res, next) => {
   return next();
 };
 
+supportRouter.get("/officers", isAuth, getAvailableOfficers);
 supportRouter.post(
   "/officer/send",
   isAuth,

@@ -1,17 +1,11 @@
-import { GoogleGenAI } from "@google/genai";
-import axios from "axios";
 import dotenv from "dotenv";
+import { chatWithOllama } from "./ollamaService.js";
 import {
   COMPETENCY_DOMAINS,
   ROLE_BENCHMARK_PROFILES,
 } from "../config/competencyFramework.js";
 
 dotenv.config();
-
-const geminiApiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
-const aiClient = geminiApiKey
-  ? new GoogleGenAI({ apiKey: geminiApiKey })
-  : null;
 
 export const cleanAndParseJson = (rawText, defaultFallback = {}) => {
   if (!rawText) return defaultFallback;
@@ -47,87 +41,41 @@ export const scoreToLevel = (score) => {
   return "Beginner";
 };
 
+const callLocalOllama = async (prompt, systemInstruction, options = {}) => {
+  if (options.imageInlineData) {
+    throw new Error(
+      "Image-based MCQ extraction requires a multimodal model. Please upload text/PDF/DOCX content for local Ollama.",
+    );
+  }
+  const messages = [
+    ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
+    {
+      role: "user",
+      content: typeof prompt === "string" ? prompt : JSON.stringify(prompt),
+    },
+  ];
+  const reply = await chatWithOllama(messages, {
+    format: options.jsonMode ? "json" : undefined,
+  });
+  if (reply && reply.trim()) {
+    return reply;
+  }
+  throw new Error("Empty response returned by local Ollama model.");
+};
+
 export const callGeminiOrFallback = async (
   prompt,
   systemInstruction = "",
   options = {},
 ) => {
-  if (aiClient) {
-    try {
-      let contents = prompt;
-      if (options.imageInlineData) {
-        contents = [
-          {
-            inlineData: {
-              mimeType: options.imageInlineData.mimeType || "image/png",
-              data: options.imageInlineData.data,
-            },
-          },
-          {
-            text: typeof prompt === "string" ? prompt : JSON.stringify(prompt),
-          },
-        ];
-      }
-
-      const config = {};
-      if (systemInstruction) config.systemInstruction = systemInstruction;
-      if (options.jsonMode) config.responseMimeType = "application/json";
-
-      const response = await aiClient.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents,
-        config: Object.keys(config).length > 0 ? config : undefined,
-      });
-      if (response && response.text) {
-        return response.text;
-      }
-    } catch (engineError) {
-      console.warn(
-        "[SANKHYAIQ AI WARNING] Engine call failed, attempting fallback:",
-        engineError.message,
-      );
-    }
+  try {
+    return await callLocalOllama(prompt, systemInstruction, options);
+  } catch (ollamaErr) {
+    console.error("[OLLAMA ERROR]", ollamaErr.message);
+    throw new Error(
+      `Local Ollama AI service error: ${ollamaErr.message}. Ensure Ollama is running and your custom model is built.`,
+    );
   }
-
-  if (process.env.OPENROUTER_API_KEY) {
-    try {
-      const res = await axios.post(
-        "https://openrouter.ai/api/v1/chat/completions",
-        {
-          model: "openai/gpt-4o-mini",
-          messages: [
-            ...(systemInstruction
-              ? [{ role: "system", content: systemInstruction }]
-              : []),
-            {
-              role: "user",
-              content:
-                typeof prompt === "string" ? prompt : JSON.stringify(prompt),
-            },
-          ],
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`,
-            "Content-Type": "application/json",
-          },
-          timeout: 30000,
-        },
-      );
-      if (res.data?.choices?.[0]?.message?.content) {
-        return res.data.choices[0].message.content;
-      }
-    } catch (openRouterErr) {
-      console.warn(
-        "[OPENROUTER WARNING] Fallback failed:",
-        openRouterErr.message,
-      );
-    }
-  }
-
-  throw new Error(
-    "SankhyaIQ AI Service is temporarily unavailable. Please check your GEMINI_API_KEY configuration.",
-  );
 };
 
 export const generateCompetencyAssessment = async ({

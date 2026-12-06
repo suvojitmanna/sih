@@ -120,12 +120,12 @@ const PrivacyPolicy = () => {
                   <p>
                     All survey data, mock evaluations, and learner metrics are protected with <strong>AES-256 encryption at rest</strong> and TLS 1.3 in transit.
                   </p>
-                  <div className="p-5 rounded-2xl bg-slate-900 dark:bg-slate-950 text-slate-300 text-xs border border-slate-800 space-y-2">
-                    <div className="flex items-center gap-2 text-white font-bold text-sm">
-                      <HiOutlineLockClosed className="text-emerald-400" size={18} />
+                  <div className="p-5 rounded-2xl bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 text-xs border border-slate-200 dark:border-slate-800 space-y-2">
+                    <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold text-sm">
+                      <HiOutlineLockClosed className="text-emerald-600 dark:text-emerald-400" size={18} />
                       <span>Zero Third-Party Data Monetization</span>
                     </div>
-                    <p className="text-slate-400">
+                    <p className="text-slate-600 dark:text-slate-400">
                       The platform strictly adheres to National Data Governance standards and Gov-CERT cybersecurity guidelines.
                     </p>
                   </div>
