@@ -1,11 +1,5 @@
 import { chatWithOllama } from "./ollamaService.js";
 
-/**
- * Routes all chat, interview, and diagnostic LLM requests through SankhyaIQ AI (local Ollama).
- * @param {Array<{role: string, content: string}>} messages
- * @param {object} [options]
- * @returns {Promise<string>}
- */
 export const askAi = async (messages, options = {}) => {
   try {
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
