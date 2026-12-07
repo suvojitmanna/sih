@@ -1,7 +1,7 @@
 import Quiz from "../models/quizModel.js";
 import Interview from "../models/interviewModel.js";
 import { generateQuiz } from "./aiService.js";
-import { askAi } from "./openRouter.service.js";
+import { askAi } from "./sankhyaIqAi.service.js";
 
 const CADRE_DIAGNOSTIC_PRESETS = {
   "Indian Statistical Service (ISS) Officer": {

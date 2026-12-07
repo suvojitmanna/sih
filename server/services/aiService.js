@@ -65,7 +65,7 @@ const callLocalOllama = async (prompt, systemInstruction, options = {}) => {
   throw new Error("Empty response returned by local Ollama model.");
 };
 
-export const callGeminiOrFallback = async (
+export const callSankhyaIqAi = async (
   prompt,
   systemInstruction = "",
   options = {},
@@ -132,7 +132,7 @@ Return STRICTLY a JSON object with this exact schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "You are the SankhyaIQ AI statistical capacity building engine. Always return valid JSON without markdown fences.",
     );
@@ -232,7 +232,7 @@ Return STRICTLY a JSON object with this exact schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "You are a government statistical competency planner. Always return strict valid JSON.",
     );
@@ -313,7 +313,7 @@ Return STRICTLY a JSON object with this exact schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "You are an official curriculum designer. Always output strict JSON.",
     );
@@ -595,7 +595,7 @@ export const generateMCQsFromText = async (
         isAllMode,
       });
 
-      const raw = await callGeminiOrFallback(
+      const raw = await callSankhyaIqAi(
         prompt,
         "You are the senior NSSTA Examination Director. Return strictly a JSON array of valid multiple choice questions with thorough explanations.",
         { imageInlineData, jsonMode: true },
@@ -731,7 +731,7 @@ Return STRICTLY a JSON object with this exact schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "You are the SankhyaIQ AI statistical examination authority. Output strict valid JSON object only.",
       { jsonMode: true },
@@ -1003,7 +1003,7 @@ Learner Profile Context:
   const fullPrompt = `${recentHistory}\nLearner: ${userMessage}\nSankhyaCopilot:`;
 
   try {
-    const responseText = await callGeminiOrFallback(fullPrompt, systemPrompt);
+    const responseText = await callSankhyaIqAi(fullPrompt, systemPrompt);
     if (responseText) return responseText;
   } catch (err) {
     console.error("[AI COPILOT ERROR]", err.message);
@@ -1038,7 +1038,7 @@ Return STRICTLY a JSON array of 2 recommended modules with schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "Return strict valid JSON array.",
     );
@@ -1131,7 +1131,7 @@ Return STRICTLY a JSON object with this schema:
 `;
 
   try {
-    const raw = await callGeminiOrFallback(
+    const raw = await callSankhyaIqAi(
       prompt,
       "You are a senior statistical examiner. Output strict valid JSON object only.",
     );

@@ -1656,7 +1656,7 @@ const AdminDashboard = () => {
                           </td>
                           <td className="p-4 text-center">
                             <span className="px-2.5 py-0.5 rounded-full font-bold text-[10px] bg-blue-50 dark:bg-blue-950 text-blue-600 border border-blue-200 dark:border-blue-800">
-                              Evaluated (Gemini AI)
+                              Evaluated (SankhyaIQ AI)
                             </span>
                           </td>
                           <td className="p-4 text-right">

@@ -433,7 +433,6 @@ sih/
 │   ├── config/
 │   │   ├── competencyFramework.js                # 4-Domain taxonomy (28 skills) & 6 Cadre Benchmarks
 │   │   ├── db.js                                 # MongoDB Mongoose connection
-│   │   ├── gemini.js                             # Optional legacy @google/genai client config
 │   │   ├── imageKit.js                           # Optional ImageKit media storage config
 │   │   └── token.js                              # JWT signing utility
 │   ├── controller/
@@ -487,7 +486,7 @@ sih/
 │   │   ├── emailService.js                       # Crypto 6-digit OTP & Nodemailer HTML templates
 │   │   ├── igotService.js                        # iGOT Karmayogi course catalog & gap matching
 │   │   ├── ollamaService.js                      # Local Ollama chat, health check & tool-calling agent
-│   │   ├── openRouter.service.js                 # Unified askAi adapter routing to local Ollama
+│   │   ├── sankhyaIqAi.service.js                # Unified SankhyaIQ AI askAi adapter routing to local Ollama
 │   │   └── tpacService.js                        # NSSTA TPAC 2026 residential programme registry
 │   ├── utils/
 │   │   └── documentExtractor.js                  # PDF, PPTX/PPT/ODP, DOCX/DOC/ODT & text extraction

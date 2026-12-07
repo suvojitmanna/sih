@@ -141,7 +141,7 @@ const COMPARISON_ITEMS = [
     sankhya: {
       headline: "Real-Time AI Oral Board Viva Voce with Voice STT",
       description:
-        "Officers speak verbally into their microphone. The AI oral board transcribes speech in real time, evaluates conceptual precision using Google Gemini, and delivers live spoken feedback.",
+        "Officers speak verbally into their microphone. The AI oral board transcribes speech in real time, evaluates conceptual precision using SankhyaIQ AI, and delivers live spoken feedback.",
       benefits: [
         "Realistic voice speech recognition and audio response",
         "Official scoring across Conceptual Correctness, Clarity, and Cadre Alignment",
@@ -621,7 +621,7 @@ const PortalDifference = () => {
                   </div>
                   <div className="flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300">
                     <FaCheckCircle className="text-emerald-500 mt-0.5 shrink-0" size={14} />
-                    <span><strong>Real-time Voice Viva Voce</strong> oral examination with speech recognition & Google Gemini.</span>
+                    <span><strong>Real-time Voice Viva Voce</strong> oral examination with speech recognition & SankhyaIQ AI.</span>
                   </div>
                   <div className="flex items-start gap-3 text-xs text-slate-700 dark:text-slate-300">
                     <FaCheckCircle className="text-emerald-500 mt-0.5 shrink-0" size={14} />

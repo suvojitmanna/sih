@@ -1,6 +1,6 @@
 import fs from "fs"
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs";
-import { askAi } from "../services/openRouter.service.js";
+import { askAi } from "../services/sankhyaIqAi.service.js";
 import Interview from "../models/interviewModel.js";
 import User from "../models/userModel.js";
 import { recalculateUserCompetencyAndGaps } from "../services/competencyCalculationService.js";

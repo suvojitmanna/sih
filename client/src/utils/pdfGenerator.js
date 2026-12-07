@@ -1492,7 +1492,7 @@ export const generatePortalComparisonPDF = ({ user: _user } = {}) => {
     [
       "Oral Viva Voce & Interview",
       "Non-existent; requires manual in-person boards",
-      "Real-time voice speech-to-text oral examination with Gemini AI",
+      "Real-time voice speech-to-text oral examination with SankhyaIQ AI",
       "Continuous Board Prep",
     ],
     [

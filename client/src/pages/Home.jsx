@@ -163,7 +163,7 @@ const Home = () => {
     },
     {
       q: "How does the AI Cadre Mock Interview Bot evaluate oral viva voce answers?",
-      a: "Using real-time speech recognition (Speech-to-Text) and Google Gemini AI, the interview studio analyzes spoken answers for conceptual correctness, communication clarity, and confidence. It provides question-by-question scoring and generates an official MoSPI PDF Scorecard.",
+      a: "Using real-time speech recognition (Speech-to-Text) and SankhyaIQ AI, the interview studio analyzes spoken answers for conceptual correctness, communication clarity, and confidence. It provides question-by-question scoring and generates an official MoSPI PDF Scorecard.",
     },
     {
       q: "Can trainers author objective MCQs from custom survey circulars?",
@@ -464,7 +464,7 @@ const Home = () => {
               </span>
               <span className="flex items-center gap-1.5">
                 <FaCheckCircle className="text-emerald-500" size={13} />
-                <span>Google Gemini AI Engine</span>
+                <span>SankhyaIQ AI Engine</span>
               </span>
             </div>
           </section>
@@ -1157,7 +1157,7 @@ const Home = () => {
               <div className="text-center max-w-3xl mx-auto space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950 text-blue-700 dark:text-blue-300 text-xs font-bold uppercase tracking-wider">
                   <HiSparkles className="text-amber-400" size={14} />
-                  <span>Full AI Ecosystem (Powered by Google Gemini API)</span>
+                  <span>Full AI Ecosystem (Powered by SankhyaIQ AI)</span>
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white">
                   The 5 AI Learning & Assessment Pillars
@@ -1453,7 +1453,7 @@ const Home = () => {
                       Legacy: Only static text MCQs; no oral viva voice boards.
                     </p>
                     <p className="text-emerald-300 font-bold">
-                      SankhyaIQ: Real-time speech recognition AI oral viva board with Gemini AI and video avatars.
+                      SankhyaIQ: Real-time speech recognition AI oral viva board with SankhyaIQ AI and video avatars.
                     </p>
                   </div>
                 </div>
