@@ -48,7 +48,9 @@ const callLocalOllama = async (prompt, systemInstruction, options = {}) => {
     );
   }
   const messages = [
-    ...(systemInstruction ? [{ role: "system", content: systemInstruction }] : []),
+    ...(systemInstruction
+      ? [{ role: "system", content: systemInstruction }]
+      : []),
     {
       role: "user",
       content: typeof prompt === "string" ? prompt : JSON.stringify(prompt),
@@ -274,7 +276,6 @@ Return STRICTLY a JSON object with this exact schema:
   };
 };
 
-
 export const generateLearningPath = async ({
   competencyGaps = [],
   jobRole = "Statistical Officer",
@@ -496,7 +497,7 @@ export const generateMCQsFromText = async (
   let topic = "Survey Methodologies";
   let numQuestions = "all";
   let difficulty = "Medium";
-  let mode = "all"; 
+  let mode = "all";
   let fileData = "";
   let fileType = "";
 
@@ -681,7 +682,6 @@ export const generateMCQsFromText = async (
     },
   ];
 };
-
 
 export const generateQuiz = async ({
   topic = "Sampling Techniques & Estimation",
@@ -958,7 +958,7 @@ export const generateAIAssistantResponse = async ({
 
   const isGreeting =
     /^(hi|hello|hey|namaste|helo|hlo|greetings|good\s+(morning|afternoon|evening))(\s+(copilot|sankhya|sankhyacopilot|ai|there|bot))?[!.?\s]*$/i.test(
-      trimmed
+      trimmed,
     );
 
   if (isGreeting) {
@@ -967,7 +967,7 @@ export const generateAIAssistantResponse = async ({
 
   const isCreatorQuestion =
     /(who\s+(created|made|built|developed|designed|coded)\s+you|who\s+is\s+your\s+(creator|developer|maker|owner|author|team|leader)|who\s+are\s+your\s+(creators|developers)|tell\s+me\s+who\s+created\s+you|who\s+is\s+(the\s+)?(creator|developer)\s+of\s+(this\s+)?(ai|copilot|bot|app))/i.test(
-      userMessage
+      userMessage,
     );
 
   if (isCreatorQuestion) {
@@ -985,7 +985,7 @@ Your core mission:
 - Encourage career capacity building via iGOT Karmayogi and NSSTA TPAC training pathways.
 - Maintain a polite, professional, encouraging, and authoritative tone suitable for government officers and statistical professionals.
 - Do not mention external company names or proprietary commercial brandings.
-- If the user asks who created you, who made you, who is your developer, team, or creator, reply clearly: "I was created by Team ZYPHOR, led by Team Leader Srijan Murmu and Lead Developer Suvojit Manna."
+- If the user asks who created you, who made you, who is your developer, team, or creator, reply clearly: "I was created by Team ZYPHOR,Lead Developer Suvojit Manna and led by Team Leader Srijan Murmu."
 
 Learner Profile Context:
 - Cadre: ${learnerContext.jobRole || "Statistical Officer"}
