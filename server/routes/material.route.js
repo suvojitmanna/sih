@@ -16,11 +16,7 @@ materialRouter.get("/list", isAuth, getMaterials);
 materialRouter.get("/my-requests", isAuth, getMyMaterialRequests);
 materialRouter.post("/request", isAuth, upload.single("file"), requestMaterial);
 materialRouter.post("/upload", isAuth, upload.single("file"), uploadMaterial);
-materialRouter.post(
-  "/:materialId/generate-mcqs",
-  isAuth,
-  generateMcqsFromMaterial,
-);
+materialRouter.post("/:materialId/generate-mcqs",isAuth,generateMcqsFromMaterial);
 materialRouter.get("/:id", isAuth, getMaterialById);
 
 export default materialRouter;
